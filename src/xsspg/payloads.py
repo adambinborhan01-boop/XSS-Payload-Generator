@@ -1,4 +1,3 @@
-
 """
 payloads.py - XSS-PG Test Case Manager
 
@@ -13,18 +12,11 @@ from dataclasses import dataclass
 from enum import Enum
 
 
-# ==================================================
-# PAYLOAD PROFILE
-# ==================================================
-
 class PayloadProfile(str, Enum):
     REFLECTED = "reflected"
 
 
-# ==================================================
-# GENERATED TEST CASE DATA
-# ==================================================
-
+# Generated Payload Data Structure
 @dataclass(frozen=True)
 class GeneratedPayload:
     profile: PayloadProfile
@@ -33,12 +25,8 @@ class GeneratedPayload:
     parameter: str
 
 
-# ==================================================
-# SAFE TEST MARKERS
-# ==================================================
-
-# These markers contain no executable JavaScript or HTML.
-# They can be used to observe input reflection and handling.
+# These markers contain no executable JavaScript or HTML
+# They can be used to observe input reflection and handling
 
 REFLECTED_MARKER = "XSSPG_REFLECT_TEST_001"
 
@@ -52,10 +40,7 @@ REFLECTED_VARIANTS = {
 ALLOWED_PAYLOADS = frozenset(REFLECTED_VARIANTS.values())
 
 
-# ==================================================
-# LIST TEST CASES
-# ==================================================
-
+# List Test Cases
 def list_variants(
     profile: PayloadProfile = PayloadProfile.REFLECTED
 ) -> dict:
@@ -76,10 +61,7 @@ def list_variants(
     raise ValueError(f"Unsupported test profile: {profile}")
 
 
-# ==================================================
-# GENERATE TEST CASE
-# ==================================================
-
+# Generate Test Case
 def generate_payload(
     profile: PayloadProfile = PayloadProfile.REFLECTED,
     variant: str | None = None,
@@ -123,11 +105,7 @@ def generate_payload(
         parameter="user-configured",
     )
 
-
-# ==================================================
-# CUSTOM TEST CASE VALIDATION
-# ==================================================
-
+# Custom Test Case Validation
 def validate_custom_test_case(
     name: str,
     value: str,

@@ -1,4 +1,3 @@
-
 """
 target.py - XSS-PG Local Target Availability Checker
 
@@ -18,8 +17,6 @@ from urllib.request import (
 
 from .security import ScopeError, normalize_local_target
 
-# REDIRECT PROTECTION
-
 class _NoRedirectHandler(HTTPRedirectHandler):
     """Prevent requests from following redirects."""
 
@@ -28,8 +25,7 @@ class _NoRedirectHandler(HTTPRedirectHandler):
     ):
         return None
 
-# TARGET AVAILABILITY CHECK
-
+# Target availability check
 def check_target(
     target: str,
     timeout: float = 3.0,
@@ -80,7 +76,7 @@ def check_target(
 
     except HTTPError as exc:
 
-        # Redirect responses are not followed.
+        # Redirect responses are not followed
         if 300 <= exc.code < 400:
             return False, (
                 f"Target returned HTTP redirect {exc.code}. "

@@ -1,4 +1,3 @@
-
 """
 security.py - XSS-PG Authorization and Scope Enforcement
 
@@ -12,11 +11,6 @@ base paths, such as DVWA and WebGoat.
 import re
 from urllib.parse import urlsplit, urlunsplit
 
-
-# --------------------------------------------------
-# LOCAL SCOPE CONFIGURATION
-# --------------------------------------------------
-
 ALLOWED_HOSTS = {
     "127.0.0.1",
     "localhost",
@@ -24,11 +18,6 @@ ALLOWED_HOSTS = {
 }
 
 DEFAULT_TARGET = "http://127.0.0.1:4280"
-
-
-# --------------------------------------------------
-# LEGAL NOTICE
-# --------------------------------------------------
 
 LEGAL_NOTICE = """
 ============================================================
@@ -60,18 +49,11 @@ Do not use this tool against systems without permission.
 """.strip()
 
 
-# --------------------------------------------------
-# CUSTOM SCOPE ERROR
-# --------------------------------------------------
-
+# Custom scope error
 class ScopeError(ValueError):
     """Raised when a target falls outside the permitted scope."""
 
-
-# --------------------------------------------------
-# TARGET VALIDATION
-# --------------------------------------------------
-
+# Target normalization and validation
 def normalize_local_target(raw_target: str) -> str:
     """
     Validate and normalize a locally hosted target URL.
@@ -104,26 +86,26 @@ def normalize_local_target(raw_target: str) -> str:
 
     candidate = (raw_target or "").strip() or DEFAULT_TARGET
 
-    # Parse target URL.
+    # Parse target URL
     try:
         parts = urlsplit(candidate)
 
     except ValueError as exc:
         raise ScopeError("Invalid target URL.") from exc
 
-    # Require HTTP.
+    # Require HTTP
     if parts.scheme.lower() != "http":
         raise ScopeError(
             "Only http:// local targets are permitted."
         )
 
-    # Reject embedded credentials.
+    # Reject embedded credentials
     if "@" in parts.netloc:
         raise ScopeError(
             "Credentials inside the target URL are not permitted."
         )
 
-    # Validate hostname.
+    # Validate hostname
     host = (parts.hostname or "").lower()
 
     if host not in ALLOWED_HOSTS:
@@ -131,7 +113,7 @@ def normalize_local_target(raw_target: str) -> str:
             "Target must use localhost, 127.0.0.1, or ::1."
         )
 
-    # Validate port.
+    # Validate port
     try:
         port = parts.port
 
@@ -148,12 +130,11 @@ def normalize_local_target(raw_target: str) -> str:
             "Port must be between 1 and 65535."
         )
 
-    # Validate application base path.
+    # Validate application base path
     path = parts.path.rstrip("/")
 
-    # Permit only simple URL path segments.
-    # Encoded characters, backslashes and repeated slashes
-    # are intentionally rejected.
+    # Permit only simple URL path segments
+    # Encoded characters, backslashes and repeated slashes are intentionally rejected
     if path and not re.fullmatch(
         r"(?:/[A-Za-z0-9._~-]+)+",
         path
@@ -168,19 +149,19 @@ def normalize_local_target(raw_target: str) -> str:
             "Path traversal is not permitted."
         )
 
-    # Reject query parameters and fragments.
+    # Reject query parameters and fragments
     if parts.query or parts.fragment:
         raise ScopeError(
             "Target URL must not contain query parameters or fragments."
         )
 
-    # Normalize hostname formatting.
+    # Normalize hostname formatting
     if host == "::1":
         formatted_host = "[::1]"
     else:
         formatted_host = host
 
-    # Build normalized target.
+    # Build normalized target
     normalized_target = urlunsplit(
         (
             "http",
@@ -193,10 +174,6 @@ def normalize_local_target(raw_target: str) -> str:
 
     return normalized_target
 
-
-# --------------------------------------------------
-# AUTHORIZATION CONFIRMATION
-# --------------------------------------------------
 
 def require_authorization() -> bool:
     """

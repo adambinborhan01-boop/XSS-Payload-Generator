@@ -13,18 +13,10 @@ from dataclasses import dataclass
 from enum import Enum
 
 
-# ==================================================
-# PAYLOAD PROFILE
-# ==================================================
-
 class PayloadProfile(str, Enum):
     REFLECTED = "reflected"
 
-
-# ==================================================
-# GENERATED PAYLOAD DATA
-# ==================================================
-
+# Generated Payload Data Structure
 @dataclass(frozen=True)
 class GeneratedPayload:
     profile: PayloadProfile
@@ -38,15 +30,7 @@ class GeneratedPayload:
     execution_note: str
 
 
-# ==================================================
-# PAYLOAD CATALOGUE
-# ==================================================
-
 PAYLOAD_CATALOG = {
-
-    # --------------------------------------------------
-    # EXISTING PAYLOAD EXAMPLES
-    # --------------------------------------------------
 
     "script_tag": {
         "value": '<script>alert("XSS-PG")</script>',
@@ -118,11 +102,6 @@ PAYLOAD_CATALOG = {
             "may not trigger its load event. Execution is context-dependent."
         ),
     },
-
-
-    # --------------------------------------------------
-    # ADDITIONAL CATALOGUE REFERENCE ENTRIES
-    # --------------------------------------------------
 
     "reflected_xss_reference": {
         "value": None,
@@ -270,10 +249,6 @@ PAYLOAD_CATALOG = {
 }
 
 
-# ==================================================
-# PAYLOAD VARIANTS
-# ==================================================
-
 def list_variants(
     profile: PayloadProfile = PayloadProfile.REFLECTED
 ) -> dict:
@@ -301,10 +276,6 @@ def list_variants(
     raise ValueError(f"Unsupported payload profile: {profile}")
 
 
-# ==================================================
-# PAYLOAD METADATA
-# ==================================================
-
 def get_payload_metadata(variant: str) -> dict:
     """
     Return descriptive metadata for a selected catalogue entry.
@@ -318,10 +289,6 @@ def get_payload_metadata(variant: str) -> dict:
 
     return dict(PAYLOAD_CATALOG[variant])
 
-
-# ==================================================
-# GENERATE PAYLOAD
-# ==================================================
 
 def generate_payload(
     profile: PayloadProfile = PayloadProfile.REFLECTED,
@@ -376,10 +343,6 @@ def generate_payload(
         execution_note=details["execution_note"],
     )
 
-
-# ==================================================
-# GENERATION INFORMATION
-# ==================================================
 
 def get_generator_information() -> dict:
     """

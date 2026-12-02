@@ -1,4 +1,3 @@
-
 """
 report_manager.py - XSS-PG Security Report Generator
 
@@ -17,25 +16,17 @@ from pathlib import Path
 from collections import Counter
 
 
-# ==========================================
-# PATH CONFIGURATION
-# ==========================================
-
-# Resolve paths relative to this module.
+# Resolve paths relative to this module
 PACKAGE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = PACKAGE_DIR / "output"
 HISTORY_FILE = OUTPUT_DIR / "xss_pg_results.jsonl"
 REPORT_DIR = OUTPUT_DIR / "reports"
 
 # Records separated by more than this duration are treated
-# as belonging to different assessment sessions.
+# as belonging to different assessment sessions
 SESSION_GAP_MINUTES = 10
 
-
-# ==========================================
-# HISTORY LOADING
-# ==========================================
-
+# History loading
 def load_assessment_history():
     """Load valid assessment records from the JSONL history file."""
 
@@ -86,10 +77,7 @@ def filter_target_results(records, target):
     ]
 
 
-# ==========================================
-# TIMESTAMP HANDLING
-# ==========================================
-
+# Timestamp parsing and record sorting
 def parse_timestamp(record):
     """Convert a record timestamp into a datetime object."""
 
@@ -124,10 +112,6 @@ def sort_records(records):
         ),
     )
 
-
-# ==========================================
-# ASSESSMENT SESSION GROUPING
-# ==========================================
 
 def group_assessment_sessions(records):
     """
@@ -181,10 +165,7 @@ def group_assessment_sessions(records):
     return sessions
 
 
-# ==========================================
-# RESULT SUMMARY
-# ==========================================
-
+# Result summary 
 def build_result_summary(records):
     """Calculate assessment result and mode statistics."""
 
@@ -247,10 +228,7 @@ def add_summary_section(lines, records):
     return summary
 
 
-# ==========================================
-# RESULT FORMATTING
-# ==========================================
-
+# Result section formatting
 def add_result_section(lines, records, section_title):
     """Append individual assessment records."""
 
@@ -275,25 +253,22 @@ def add_result_section(lines, records, section_title):
         ])
 
 
-# ==========================================
-# REPORT GENERATION
-# ==========================================
-
+# Report generation
 def build_report(target, records):
     """Build the complete security report."""
 
     generated_at = datetime.now(timezone.utc).astimezone()
 
-    # Sort all records chronologically.
+    # Sort all records chronologically
     ordered_records = sort_records(records)
 
-    # Group records into assessment sessions.
+    # Group records into assessment sessions
     sessions = group_assessment_sessions(ordered_records)
 
-    # Identify the latest assessment session.
+    # Identify the latest assessment session
     latest_session = sessions[-1] if sessions else []
 
-    # Retrieve testing configuration saved with the latest session.
+    # Retrieve testing configuration saved with the latest session
     latest_config_record = next(
         (
             record
@@ -312,10 +287,10 @@ def build_report(target, records):
         "input_selector"
     ) or "Not recorded"
 
-    # Calculate statistics for the latest session.
+    # Calculate statistics for the latest session
     latest_summary = build_result_summary(latest_session)
 
-    # Separate earlier sessions as historical records.
+    # Separate earlier sessions as historical records
     historical_records = (
         [
             record
@@ -325,10 +300,6 @@ def build_report(target, records):
         if sessions
         else []
     )
-
-    # ==========================================
-    # SECTION 1: ASSESSMENT INFORMATION
-    # ==========================================
 
     lines = [
         "=" * 65,
@@ -349,15 +320,7 @@ def build_report(target, records):
         "",
     ]
 
-    # ==========================================
-    # SECTION 2: OVERALL ASSESSMENT SUMMARY
-    # ==========================================
-
     add_summary_section(lines, ordered_records)
-
-    # ==========================================
-    # SECTION 3: LATEST ASSESSMENT SESSION
-    # ==========================================
 
     lines.extend([
         "3. LATEST ASSESSMENT SESSION",
@@ -405,10 +368,6 @@ def build_report(target, records):
         lines.append("No latest assessment session available.")
         lines.append("")
 
-    # ==========================================
-    # SECTION 4: HISTORICAL ASSESSMENT RESULTS
-    # ==========================================
-
     lines.extend([
         "4. HISTORICAL ASSESSMENT RESULTS",
         "-" * 65,
@@ -428,10 +387,6 @@ def build_report(target, records):
 
         lines.append("No previous assessment records.")
         lines.append("")
-
-    # ==========================================
-    # SECTION 5: SECURITY INTERPRETATION
-    # ==========================================
 
     lines.extend([
         "5. SECURITY INTERPRETATION",
@@ -455,10 +410,6 @@ def build_report(target, records):
         "",
     ])
 
-    # ==========================================
-    # SECTION 6: LIMITATIONS
-    # ==========================================
-
     lines.extend([
         "6. LIMITATIONS",
         "-" * 65,
@@ -471,10 +422,6 @@ def build_report(target, records):
         "- Older records may not contain assessment mode information.",
         "",
     ])
-
-    # ==========================================
-    # SECTION 7: RECOMMENDATIONS
-    # ==========================================
 
     lines.extend([
         "7. RECOMMENDATIONS",
@@ -493,10 +440,6 @@ def build_report(target, records):
     return "\n".join(lines)
 
 
-# ==========================================
-# SAVE REPORT
-# ==========================================
-
 def generate_security_report(target):
     """
     Generate and save a report for the configured target.
@@ -508,10 +451,10 @@ def generate_security_report(target):
     if not target:
         raise ValueError("No target was provided.")
 
-    # Load saved assessment history.
+    # Load saved assessment history
     records = load_assessment_history()
 
-    # Select records belonging to the configured target.
+    # Select records belonging to the configured target
     target_records = filter_target_results(records, target)
 
     if not target_records:
@@ -519,10 +462,10 @@ def generate_security_report(target):
             "No saved assessment results were found for this target."
         )
 
-    # Build report content.
+    # Build report content
     report_content = build_report(target, target_records)
 
-    # Create report directory.
+    # Create report directory
     try:
         REPORT_DIR.mkdir(
             parents=True,
@@ -534,12 +477,12 @@ def generate_security_report(target):
             f"Unable to create report directory: {error}"
         ) from error
 
-    # Generate a unique report filename.
+    # Generate a unique report filename
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     report_file = REPORT_DIR / f"xss_pg_report_{timestamp}.txt"
 
-    # Save report.
+    # Save report
     try:
         report_file.write_text(
             report_content,

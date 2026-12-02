@@ -1,4 +1,3 @@
-
 """
 browser_test.py - XSS-PG Local Browser Assessment
 
@@ -30,10 +29,6 @@ from urllib.parse import urljoin, urlsplit
 from .security import ScopeError, normalize_local_target
 
 
-# --------------------------------------------------
-# RESULT MODEL
-# --------------------------------------------------
-
 @dataclass(frozen=True)
 class BrowserTestResult:
     completed: bool
@@ -41,10 +36,6 @@ class BrowserTestResult:
     target: str
     test_case: str = "Input Observation"
 
-
-# --------------------------------------------------
-# URL SCOPE VALIDATION
-# --------------------------------------------------
 
 def validate_page_url(target: str, page_path: str) -> str:
     """Build a page URL while keeping it on the configured origin."""
@@ -84,10 +75,6 @@ def validate_page_url(target: str, page_path: str) -> str:
     return page_url
 
 
-# --------------------------------------------------
-# SAME-ORIGIN REQUEST PROTECTION
-# --------------------------------------------------
-
 def _is_same_origin(request_url: str, target: str) -> bool:
     """Check whether a request belongs to the configured origin."""
 
@@ -107,10 +94,7 @@ def _is_same_origin(request_url: str, target: str) -> bool:
         return False
 
 
-# --------------------------------------------------
-# MARKER VALIDATION
-# --------------------------------------------------
-
+# Marker validation
 def _is_safe_marker(marker: str) -> bool:
     """Accept only simple, non-executable test markers."""
 
@@ -123,10 +107,7 @@ def _is_safe_marker(marker: str) -> bool:
     )
 
 
-# --------------------------------------------------
-# LOGIN FIELD DETECTION
-# --------------------------------------------------
-
+# Login field detection
 def _find_visible_field(page, selectors):
     """Find the first visible and enabled matching field."""
 
@@ -142,10 +123,7 @@ def _find_visible_field(page, selectors):
     return None
 
 
-# --------------------------------------------------
-# LOGIN STATUS CHECK
-# --------------------------------------------------
-
+# Login Field Visibility Check
 def _login_fields_still_visible(page) -> bool:
     """Check whether a visible password field remains."""
 
@@ -164,10 +142,7 @@ def _login_fields_still_visible(page) -> bool:
         return True
 
 
-# --------------------------------------------------
-# OPERATOR INPUT
-# --------------------------------------------------
-
+# Operator input prompt
 def _operator_prompt(message: str):
     """Safely request operator input from the terminal."""
 
@@ -180,10 +155,6 @@ def _operator_prompt(message: str):
     except KeyboardInterrupt:
         return None
 
-
-# --------------------------------------------------
-# AUTOMATIC LOGIN
-# --------------------------------------------------
 
 def _automatic_login(
     page,
@@ -213,13 +184,13 @@ def _automatic_login(
         timeout=timeout_ms,
     )
 
-    # Verify the login page belongs to the configured origin.
+    # Verify the login page belongs to the configured origin
     if not _is_same_origin(page.url, target):
         raise RuntimeError(
             "Login page redirected outside the configured local target."
         )
 
-    # Locate username field.
+    # Locate username field
     username_field = _find_visible_field(
         page,
         [
@@ -231,7 +202,7 @@ def _automatic_login(
         ],
     )
 
-    # Locate password field.
+    # Locate password field
     password_field = _find_visible_field(
         page,
         [
@@ -250,7 +221,7 @@ def _automatic_login(
 
     print("[+] Login fields identified.")
 
-    # Enter configured credentials.
+    # Enter configured credentials
     username_field.fill(username)
     password_field.fill(password)
 
@@ -260,7 +231,7 @@ def _automatic_login(
         urlsplit(page.url).path.rstrip("/") or "/"
     )
 
-    # Find the login form submit button.
+    # Find the login form submit button
     submit_button = _find_visible_field(
         page,
         [
@@ -282,7 +253,7 @@ def _automatic_login(
 
     submit_button.click()
 
-    # Wait until the password field disappears or the URL changes.
+    # Wait until the password field disappears or the URL changes
     try:
         page.wait_for_function(
             """
@@ -310,13 +281,13 @@ def _automatic_login(
             "Check the configured credentials and login form."
         )
 
-    # Correct same-origin verification.
+    # Correct same-origin verification
     if not _is_same_origin(page.url, target):
         raise RuntimeError(
             "Login navigation is outside the configured local target."
         )
 
-    # Check whether the login form is still visible.
+    # Check whether the login form is still visible
     if _login_fields_still_visible(page):
         raise RuntimeError(
             "Login could not be verified because the password "
@@ -329,12 +300,8 @@ def _automatic_login(
 
     # Note:
     # This is a basic login-state check, not definitive proof
-    # that the application accepted the credentials.
+    # that the application accepted the credentials
 
-
-# --------------------------------------------------
-# BROWSER ASSESSMENT SESSION
-# --------------------------------------------------
 
 class BrowserAssessmentSession:
     """
@@ -369,10 +336,7 @@ class BrowserAssessmentSession:
         self.context = None
         self.page = None
 
-    # --------------------------------------------------
-    # START SESSION
-    # --------------------------------------------------
-
+    # Start browser session
     def __enter__(self):
         """Start Chromium and authenticate once if required."""
 
@@ -416,7 +380,7 @@ class BrowserAssessmentSession:
                 service_workers="block",
             )
 
-            # Same-origin request protection.
+            # Same-origin request protection
             def local_only(route):
 
                 request_url = route.request.url
@@ -440,7 +404,7 @@ class BrowserAssessmentSession:
 
             print("[+] Chromium browser started.")
 
-            # Authenticate once.
+            # Authenticate once
             if self.login_required:
 
                 _automatic_login(
@@ -456,13 +420,10 @@ class BrowserAssessmentSession:
 
         except Exception:
 
-            # Clean up resources if session startup fails.
+            # Clean up resources if session startup fails
             self.__exit__(None, None, None)
             raise
 
-    # --------------------------------------------------
-    # OBSERVE MARKER
-    # --------------------------------------------------
 
     def observe_marker(
         self,
@@ -490,19 +451,19 @@ class BrowserAssessmentSession:
 
         try:
 
-            # Validate page URL.
+            # Validate page URL
             page_url = validate_page_url(
                 self.target,
                 page_path,
             )
 
-            # Validate marker.
+            # Validate marker
             if not _is_safe_marker(marker):
                 raise ValueError(
                     "Only harmless alphanumeric markers are permitted."
                 )
 
-            # Validate selector.
+            # Validate selector
             if (
                 not isinstance(input_selector, str)
                 or not input_selector.strip()
@@ -519,7 +480,7 @@ class BrowserAssessmentSession:
                 timeout=self.timeout_ms,
             )
 
-            # Verify that navigation stayed within scope.
+            # Verify that navigation stayed within scope
             if not _is_same_origin(self.page.url, self.target):
                 raise ScopeError(
                     "Testing page redirected outside the configured local target."
@@ -528,9 +489,6 @@ class BrowserAssessmentSession:
             print(f"[*] Current testing page: {self.page.url}")
             print("[*] Waiting for the lesson input to load...")
 
-            # WebGoat loads lesson content dynamically after the
-            # initial page has loaded. Wait for the configured input
-            # to become visible before counting or interacting with it.
             field = self.page.locator(input_selector.strip())
 
             try:
@@ -547,7 +505,7 @@ class BrowserAssessmentSession:
                     "and input selector."
                 ) from exc
 
-            # Confirm that exactly one matching input exists.
+            # Confirm that exactly one matching input exists
             field_count = field.count()
 
             if field_count != 1:
@@ -566,15 +524,12 @@ class BrowserAssessmentSession:
                     "Selected input is disabled."
                 )
 
-            # Place harmless marker.
+            # Place harmless marker
             field.fill(marker)
 
             print("[+] Configured input was located.")
             print("[+] Harmless marker placed in the input.")
 
-            # ------------------------------------------
-            # INPUT OBSERVATION
-            # ------------------------------------------
 
             if not manual_review:
 
@@ -586,10 +541,7 @@ class BrowserAssessmentSession:
                     self.target,
                     "Input Observation",
                 )
-
-            # ------------------------------------------
-            # MANUAL REFLECTION REVIEW
-            # ------------------------------------------
+            
 
             print(
                 "\n========== MANUAL REFLECTION REVIEW =========="
@@ -686,10 +638,8 @@ class BrowserAssessmentSession:
                 assessment_mode,
             )
 
-    # --------------------------------------------------
-    # CLOSE SESSION
-    # --------------------------------------------------
 
+    # Close browser session and clear credentials
     def __exit__(
         self,
         exc_type,

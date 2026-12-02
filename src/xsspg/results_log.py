@@ -1,4 +1,3 @@
-
 """
 results_log.py - XSS-PG Local Assessment Logger
 
@@ -13,23 +12,15 @@ import json
 from pathlib import Path
 from datetime import datetime, timezone
 
-
-# --------------------------------------------------
-# FILE CONFIGURATION
-# --------------------------------------------------
-
 # Store output beside the project rather than depending
-# on the terminal's current working directory.
+# on the terminal's current working directory
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 LOG_FILE = OUTPUT_DIR / "xss_pg_results.jsonl"
 
 
-# --------------------------------------------------
-# SAVE ASSESSMENT RESULT
-# --------------------------------------------------
-
+# Save Assessment Result
 def save_result(
     target: str,
     test_case: str,
@@ -71,7 +62,7 @@ def save_result(
         "storage": "local",
     }
 
-    # Create output directory if it does not exist.
+    # Create output directory if it does not exist
     try:
         OUTPUT_DIR.mkdir(
             parents=True,
@@ -83,7 +74,7 @@ def save_result(
         print("[!] Assessment result was not saved.")
         return None
 
-    # Append the new record as one JSON line.
+    # Append the new record as one JSON line
     try:
         with LOG_FILE.open(
             "a",
@@ -104,10 +95,6 @@ def save_result(
         print("[!] Assessment result was not saved.")
         return None
 
-
-# --------------------------------------------------
-# LOAD ASSESSMENT HISTORY
-# --------------------------------------------------
 
 def load_results() -> list[dict]:
     """
@@ -152,10 +139,6 @@ def load_results() -> list[dict]:
     return results
 
 
-# --------------------------------------------------
-# DISPLAY ASSESSMENT HISTORY
-# --------------------------------------------------
-
 def display_results():
     """
     Display saved assessment records in the terminal.
@@ -183,13 +166,13 @@ def display_results():
         target = entry.get("target", "N/A")
 
         # Handle older records where the target was
-        # accidentally saved as a test-case dictionary.
+        # accidentally saved as a test-case dictionary
         if isinstance(target, dict):
             target = target.get("name", "Legacy record")
 
         print(f"Target    : {target}")
 
-        # Display testing configuration.
+        # Display testing configuration
         print(
             f"Testing Page : "
             f"{entry.get('testing_page') or 'Not recorded'}"

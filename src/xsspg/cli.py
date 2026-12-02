@@ -1,4 +1,3 @@
-
 """
 cli.py - Command Line Interface for XSS-PG
 
@@ -73,9 +72,6 @@ class XSSPGCLI:
             },
         ]
 
-    # ==========================================================
-    # MAIN MENU
-    # ==========================================================
 
     def display_banner(self):
         print("\n" + "=" * 55)
@@ -131,9 +127,6 @@ class XSSPGCLI:
             else:
                 print("\n[!] Invalid option. Please try again.")
 
-    # ==========================================================
-    # TARGET CONFIGURATION
-    # ==========================================================
 
     def configure_target(self):
         print("\n========== CONFIGURE TARGET ==========")
@@ -144,7 +137,7 @@ class XSSPGCLI:
 
         print("[!] Examples:")
         print("    http://127.0.0.1:4280")
-        print("    http://localhost:8081")
+        print("    http://127.0.0.1:8081")
         print("==================================")
 
         target = input(
@@ -204,9 +197,6 @@ class XSSPGCLI:
         except Exception as error:
             print(f"[!] Invalid target URL: {error}")
 
-    # ==========================================================
-    # TESTING PAGE & INPUT CONFIGURATION
-    # ==========================================================
 
     def configure_testing_page(self):
         print("\n========== CONFIGURE TESTING PAGE ==========")
@@ -267,9 +257,6 @@ class XSSPGCLI:
         print(f"[+] Page path: {page_path}")
         print(f"[+] Input selector: {input_selector}")
 
-    # ==========================================================
-    # XSS CATEGORY SELECTION
-    # ==========================================================
 
     def generate_payload_menu(self):
         """
@@ -278,9 +265,6 @@ class XSSPGCLI:
 
         self.display_payload_catalogue()
 
-    # ==========================================================
-    # HARMLESS MARKER GENERATOR
-    # ==========================================================
 
     def generate_harmless_marker(self):
         print(
@@ -343,9 +327,6 @@ class XSSPGCLI:
         except Exception as error:
             print(f"\n[!] Marker generation error: {error}")
 
-    # ==========================================================
-    # XSS-PG CATEGORY SELECTION
-    # ==========================================================
 
     def display_payload_catalogue(self):
         while True:
@@ -417,9 +398,6 @@ class XSSPGCLI:
             else:
                 print("[!] Invalid selection.")
 
-    # ==========================================================
-    # SELECTED XSS-PG CATEGORY INFORMATION
-    # ==========================================================
 
     def display_selected_categories(self, selected_entries):
         print("\n" + "=" * 55)
@@ -523,7 +501,7 @@ class XSSPGCLI:
                 return
 
             elif choice == "q":
-                # Return to the main menu without terminating XSS-PG.
+                # Return to the main menu without terminating XSS-PG
                  return "main_menu"
 
             else:
@@ -531,9 +509,6 @@ class XSSPGCLI:
                     "[!] Invalid option. Please select 1, 2, B or Q."
                 )
 
-    # ==========================================================
-    # SAFE DEMONSTRATION
-    # ==========================================================
 
     def run_safe_demonstration(self, entry_name):
         print("\n========== SAFE DEMONSTRATION ==========")
@@ -581,9 +556,6 @@ class XSSPGCLI:
         except Exception as error:
             print(f"\n[!] Demonstration error: {error}")
 
-    # ==========================================================
-    # AUTOMATED ASSESSMENT
-    # ==========================================================
 
     def run_assessment(self):
         print(
@@ -639,7 +611,7 @@ class XSSPGCLI:
 
             print("[+] Assessment manager initialized.")
 
-            # Configure authentication and assessment mode once.
+            # Configure authentication and assessment mode once
             configured = manager.configure_assessment()
 
             if not configured:
@@ -648,7 +620,7 @@ class XSSPGCLI:
                 )
                 return
 
-            # Run all test cases using one browser session.
+            # Run all test cases using one browser session
             print(
                 "\n========== STARTING ASSESSMENT =========="
             )
@@ -690,16 +662,13 @@ class XSSPGCLI:
             print(f"\n[!] Assessment error: {error}")
 
         finally:
-            # Clear credentials when the assessment ends.
+            # Clear credentials when the assessment ends
             if manager is not None:
                 try:
                     manager.clear_credentials()
                 except Exception:
                     pass
 
-    # ==========================================================
-    # VIEW RESULTS
-    # ==========================================================
 
     def view_results(self):
         print("\n========== ASSESSMENT RESULTS ==========")
@@ -736,7 +705,7 @@ class XSSPGCLI:
                 status = result.get("status", "N/A")
                 details = result.get("details", "")
 
-                # Handle legacy result records.
+                # Handle legacy result records
                 if isinstance(target, dict):
                     legacy_test = target
 
@@ -776,9 +745,6 @@ class XSSPGCLI:
                 f"\n[!] Error displaying results: {error}"
             )
 
-    # ==========================================================
-    # SECURITY REPORT
-    # ==========================================================
 
     def generate_report(self):
         print(
@@ -820,10 +786,7 @@ class XSSPGCLI:
             )
 
 
-# ==============================================================
-# PROGRAM ENTRY POINT
-# ==============================================================
-
+# Program entry point
 def main():
     try:
         cli = XSSPGCLI()

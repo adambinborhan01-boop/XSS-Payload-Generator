@@ -1,4 +1,3 @@
-
 """
 assessment_manager.py - XSS-PG Assessment Integration Layer
 
@@ -45,10 +44,6 @@ except ImportError:
     from browser_test import BrowserAssessmentSession
     from results_log import save_result
 
-
-# --------------------------------------------------
-# SAME-ORIGIN REDIRECT PROTECTION
-# --------------------------------------------------
 
 class SafeLocalRedirectHandler(HTTPRedirectHandler):
     """
@@ -111,11 +106,7 @@ class SafeLocalRedirectHandler(HTTPRedirectHandler):
 
         except (ScopeError, ValueError):
             return None
-
-
-# --------------------------------------------------
-# ASSESSMENT MANAGER
-# --------------------------------------------------
+        
 
 class AssessmentManager:
     """
@@ -140,10 +131,6 @@ class AssessmentManager:
         self.mode_config = None
         self.login_config = None
 
-    # --------------------------------------------------
-    # TARGET VALIDATION
-    # --------------------------------------------------
-
     def validate_target(self):
         """Validate that the configured target is localhost."""
 
@@ -156,10 +143,7 @@ class AssessmentManager:
         except ScopeError as exc:
             print(f"[-] Target validation failed: {exc}")
             return False
-
-    # --------------------------------------------------
-    # TESTING PAGE AVAILABILITY
-    # --------------------------------------------------
+        
 
     def check_target_availability(self):
         """
@@ -263,9 +247,6 @@ class AssessmentManager:
             )
             return False
 
-    # --------------------------------------------------
-    # TEST CASE VALIDATION
-    # --------------------------------------------------
 
     def validate_test_case(self, test_case):
         """Validate a test case and its harmless text marker."""
@@ -302,9 +283,6 @@ class AssessmentManager:
 
         return True
 
-    # --------------------------------------------------
-    # OPTIONAL BROWSER LOGIN
-    # --------------------------------------------------
 
     def configure_browser_login(self):
         """
@@ -358,10 +336,7 @@ class AssessmentManager:
             "username": username,
             "password": password,
         }
-
-    # --------------------------------------------------
-    # BROWSER TEST MODE
-    # --------------------------------------------------
+    
 
     def configure_browser_mode(self):
         """
@@ -433,9 +408,6 @@ class AssessmentManager:
         print("[-] Invalid assessment mode.")
         return None
 
-    # --------------------------------------------------
-    # CONFIGURE COMPLETE ASSESSMENT
-    # --------------------------------------------------
 
     def configure_assessment(self):
         """
@@ -470,9 +442,6 @@ class AssessmentManager:
 
         return True
 
-    # --------------------------------------------------
-    # CLEAR CREDENTIALS
-    # --------------------------------------------------
 
     def clear_credentials(self):
         """
@@ -490,9 +459,6 @@ class AssessmentManager:
 
         print("[*] Authentication credential references cleared.")
 
-    # --------------------------------------------------
-    # RESULT RECORDING
-    # --------------------------------------------------
 
     def _record(
         self,
@@ -517,7 +483,6 @@ class AssessmentManager:
             else:
                 test_name = str(test_case)
 
-            # Retrieve the configured testing information.
             testing_page = self.testing_config.get(
                 "page_path"
             )
@@ -526,7 +491,6 @@ class AssessmentManager:
                 "input_selector"
             )
 
-            # Save the result and its testing configuration.
             log_path = save_result(
                 target=self.target,
                 test_case=test_name,
@@ -548,10 +512,6 @@ class AssessmentManager:
                 f"{type(exc).__name__}: {exc}"
             )
 
-    # --------------------------------------------------
-    # RUN ALL TEST CASES IN ONE BROWSER SESSION
-    # --------------------------------------------------
-
     def run_assessments(self, test_cases=None):
         """
         Run multiple test cases using one browser session.
@@ -566,7 +526,7 @@ class AssessmentManager:
 
         print("\n========== XSS-PG AUTOMATED ASSESSMENT ==========")
 
-        # Step 1: Validate target.
+        # Validate target
         if not self.validate_target():
             for test_case in test_cases:
                 self._record(
@@ -578,7 +538,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Step 2: Validate testing configuration.
+        # Validate testing configuration
         page_path = self.testing_config.get("page_path")
         input_selector = self.testing_config.get("input_selector")
 
@@ -595,7 +555,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Step 3: Check assessment mode.
+        # Check assessment mode
         if self.mode_config is None:
             print("[-] Assessment mode has not been configured.")
 
@@ -609,7 +569,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Step 4: Check authentication configuration.
+        # Check authentication configuration
         if self.login_config is None:
             print("[-] Authentication configuration is missing.")
 
@@ -622,7 +582,7 @@ class AssessmentManager:
 
             return []
 
-        # Step 5: Check the configured testing page.
+        # Check the configured testing page
         if not self.check_target_availability():
             for test_case in test_cases:
                 self._record(
@@ -634,7 +594,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Step 6: Validate test cases before opening browser.
+        # Validate test cases before opening browser
         valid_test_cases = []
 
         for test_case in test_cases:
@@ -669,7 +629,7 @@ class AssessmentManager:
 
         results = []
 
-        # Step 8: Create ONE browser session for all test cases.
+        # Create ONE browser session for all test cases
         try:
             login = self.login_config
 
@@ -690,7 +650,7 @@ class AssessmentManager:
                         "for this browser session."
                     )
 
-                # Step 9: Process all test cases in the same session.
+                # Process all test cases in the same session
                 for index, test_case in enumerate(
                     valid_test_cases,
                     start=1,
@@ -755,7 +715,7 @@ class AssessmentManager:
             print(f"[-] {error_message}")
 
             # Record failures for test cases that did not
-            # produce a result before the browser session failed.
+            # produce a result before the browser session failed
             completed_count = len(results)
 
             for test_case in valid_test_cases[completed_count:]:
@@ -767,7 +727,7 @@ class AssessmentManager:
                 )
 
         finally:
-            # Step 10: Clear credential references.
+            # Clear credential references
             self.clear_credentials()
 
         print("\n========== ASSESSMENT FINISHED ==========")
@@ -775,9 +735,6 @@ class AssessmentManager:
 
         return results
 
-    # --------------------------------------------------
-    # SINGLE TEST CASE COMPATIBILITY
-    # --------------------------------------------------
 
     def run_assessment(self, test_case):
         """
