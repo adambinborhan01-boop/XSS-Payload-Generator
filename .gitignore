@@ -13,3 +13,4 @@ test-results/
 build/
 dist/
 .mcp.json
+.vscode/
