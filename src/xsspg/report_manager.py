@@ -4,31 +4,64 @@ report_manager.py - XSS-PG Security Report Generator
 Generates a structured security report from locally saved
 assessment history.
 
-The report separates the latest assessment session from
-historical attempts.
+Features:
+- Target-specific assessment history.
+- Latest session and historical session separation.
+- Execution status statistics.
+- Marker observation statistics.
+- Category-level summaries.
+- Legacy record compatibility.
+- Safe interpretation of marker observations.
 
 Marker reflection alone does not prove an XSS vulnerability.
 """
 
 import json
+import re
+
 from datetime import datetime, timezone
 from pathlib import Path
 from collections import Counter
 
-
-# Resolve paths relative to this module
 PACKAGE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = PACKAGE_DIR / "output"
 HISTORY_FILE = OUTPUT_DIR / "xss_pg_results.jsonl"
 REPORT_DIR = OUTPUT_DIR / "reports"
 
-# Records separated by more than this duration are treated
-# as belonging to different assessment sessions
 SESSION_GAP_MINUTES = 10
 
-# History loading
+CATEGORY_NAMES = {
+    "CAT-01": "Script Element",
+    "CAT-02": "HTML Event Handlers",
+    "CAT-03": "SVG-Based XSS",
+    "CAT-04": "HTML Attribute Context",
+    "CAT-05": "URL-Based XSS",
+    "CAT-06": "JavaScript Context XSS",
+    "CAT-07": "DOM-Based XSS",
+    "CAT-08": "CSS-Based XSS Context",
+    "CAT-09": "HTML Markup and Parsing Context",
+}
+
+VARIANT_PREFIXES = (
+    "ST",
+    "EH",
+    "SVG",
+    "AT",
+    "URL",
+    "JS",
+    "DOM",
+    "CSS",
+    "HTML",
+)
+
+
 def load_assessment_history():
-    """Load valid assessment records from the JSONL history file."""
+    """
+    Load valid assessment records.
+
+    Accepts new records and legacy dictionary records
+    without a record_type field.
+    """
 
     if not HISTORY_FILE.exists():
         return []
@@ -36,7 +69,10 @@ def load_assessment_history():
     records = []
 
     try:
-        with HISTORY_FILE.open("r", encoding="utf-8") as file:
+        with HISTORY_FILE.open(
+            "r",
+            encoding="utf-8",
+        ) as file:
 
             for line_number, line in enumerate(file, start=1):
 
@@ -46,12 +82,18 @@ def load_assessment_history():
                 try:
                     record = json.loads(line)
 
-                    if (
-                        isinstance(record, dict)
-                        and record.get("record_type")
-                        == "assessment_history"
+                    if not isinstance(record, dict):
+                        continue
+
+                    record_type = record.get("record_type")
+
+                    if record_type not in (
+                        None,
+                        "assessment_history",
                     ):
-                        records.append(record)
+                        continue
+
+                    records.append(record)
 
                 except json.JSONDecodeError:
                     print(
@@ -67,23 +109,114 @@ def load_assessment_history():
     return records
 
 
+def normalize_record_target(record):
+    """
+    Return a comparable target value.
+
+    Supports older records where target was accidentally
+    stored as a dictionary.
+    """
+
+    target = record.get("target")
+
+    if isinstance(target, dict):
+        target = (
+            target.get("url")
+            or target.get("target")
+            or target.get("name")
+        )
+
+    if target is None:
+        return None
+
+    return str(target).strip()
+
+
 def filter_target_results(records, target):
     """Return records belonging to the selected target."""
+
+    selected_target = str(target).strip()
 
     return [
         record
         for record in records
-        if record.get("target") == target
+        if normalize_record_target(record) == selected_target
     ]
 
 
-# Timestamp parsing and record sorting
+def extract_test_metadata(record):
+    """
+    Retrieve category and variant information.
+
+    First uses stored metadata.
+    If unavailable, attempts to extract IDs from test_case.
+
+    Example:
+        [CAT-06][JS-02] Double-Quoted String
+    """
+
+    test_case = str(record.get("test_case") or "")
+
+    category_match = re.search(
+        r"\b(CAT-\d{2})\b",
+        test_case,
+        re.IGNORECASE,
+    )
+
+    variant_pattern = (
+        r"\b("
+        + "|".join(VARIANT_PREFIXES)
+        + r")-\d{2}\b"
+    )
+
+    variant_match = re.search(
+        variant_pattern,
+        test_case,
+        re.IGNORECASE,
+    )
+
+    category_id = (
+        record.get("category_id")
+        or (
+            category_match.group(1).upper()
+            if category_match else None
+        )
+    )
+
+    variant_id = (
+        record.get("variant_id")
+        or (
+            variant_match.group(0).upper()
+            if variant_match else None
+        )
+    )
+
+    category_name = (
+        record.get("category_name")
+        or CATEGORY_NAMES.get(category_id)
+        or "Unknown Category"
+    )
+
+    variant_name = (
+        record.get("variant_name")
+        or test_case
+        or "Unknown Variant"
+    )
+
+    return {
+        "category_id": category_id,
+        "category_name": category_name,
+        "variant_id": variant_id,
+        "variant_name": variant_name,
+    }
+
+
 def parse_timestamp(record):
     """Convert a record timestamp into a datetime object."""
 
     timestamp = record.get("timestamp")
 
-    if not timestamp:
+    if not timestamp or not isinstance(timestamp, str):
         return None
 
     try:
@@ -101,7 +234,7 @@ def parse_timestamp(record):
 
 
 def sort_records(records):
-    """Sort records chronologically."""
+    """Sort records chronologically, with invalid timestamps last."""
 
     return sorted(
         records,
@@ -115,67 +248,168 @@ def sort_records(records):
 
 def group_assessment_sessions(records):
     """
-    Group records into sessions using a time-gap heuristic.
+    Group records into sessions.
+
+    New records with matching session_id are grouped together.
+    Older records without session_id use the time-gap method.
 
     A gap greater than SESSION_GAP_MINUTES starts a new session.
 
-    Records without valid timestamps are kept in separate groups
-    so they are not silently discarded.
+    Records without valid timestamps are returned separately.
     """
 
-    ordered_records = sort_records(records)
+    valid_records = []
+    invalid_records = []
+
+    for record in records:
+        if parse_timestamp(record) is None:
+            invalid_records.append(record)
+        else:
+            valid_records.append(record)
+
+    ordered_records = sort_records(valid_records)
 
     sessions = []
     current_session = []
     previous_timestamp = None
+    previous_session_id = None
 
     for record in ordered_records:
 
         current_timestamp = parse_timestamp(record)
+        current_session_id = record.get("session_id")
 
-        if current_timestamp is None:
+        should_start_new_session = False
 
-            if current_session:
-                sessions.append(current_session)
-                current_session = []
+        if current_session:
 
-            sessions.append([record])
-            previous_timestamp = None
-            continue
+            # When both records have session IDs, use those IDs
+            if current_session_id and previous_session_id:
+                if current_session_id != previous_session_id:
+                    should_start_new_session = True
 
-        if previous_timestamp is not None:
+            # Otherwise, fall back to the time-gap heuristic
+            else:
+                gap = (
+                    current_timestamp - previous_timestamp
+                ).total_seconds() / 60
 
-            gap = (
-                current_timestamp - previous_timestamp
-            ).total_seconds() / 60
+                if gap > SESSION_GAP_MINUTES:
+                    should_start_new_session = True
 
-            if gap > SESSION_GAP_MINUTES:
-
-                if current_session:
-                    sessions.append(current_session)
-
-                current_session = []
+        if should_start_new_session:
+            sessions.append(current_session)
+            current_session = []
 
         current_session.append(record)
+
         previous_timestamp = current_timestamp
+        previous_session_id = current_session_id
 
     if current_session:
         sessions.append(current_session)
 
+    # Invalid timestamps are kept separately.
+    # They are not considered the latest valid session.
+    for record in invalid_records:
+        sessions.append([record])
+
     return sessions
 
 
-# Result summary 
+def classify_observation(record):
+    """
+    Classify the observation outcome separately from
+    the assessment execution status.
+
+    The classification is based on explicitly recorded
+    observation_status or recognizable details text.
+
+    This does not independently verify browser behavior.
+    """
+
+    explicit_status = record.get("observation_status")
+
+    if explicit_status:
+        normalized = str(explicit_status).strip().lower()
+
+        if normalized in {
+            "marker observed",
+            "observed",
+            "marker reflected",
+        }:
+            return "Marker Observed"
+
+        if normalized in {
+            "marker not observed",
+            "not observed",
+            "not reflected",
+        }:
+            return "Marker Not Observed"
+
+        if normalized in {
+            "inconclusive",
+            "manual review required",
+            "unknown",
+        }:
+            return "Inconclusive"
+
+    details = str(record.get("details") or "").lower()
+
+    # Check negative outcomes before positive phrases
+    if (
+        "marker not observed" in details
+        or "not observed" in details
+        or "marker was not found" in details
+        or "not reflected" in details
+    ):
+        return "Marker Not Observed"
+
+    if (
+        "marker observed" in details
+        or "marker reflected" in details
+        or "marker appeared" in details
+    ):
+        return "Marker Observed"
+
+    if (
+        "manual review required" in details
+        or "inconclusive" in details
+        or "no valid observation" in details
+        or "could not determine" in details
+    ):
+        return "Inconclusive"
+
+    status = str(record.get("status") or "").strip().lower()
+
+    if status in {
+        "failed",
+        "cancelled",
+        "error",
+    }:
+        return "Assessment Not Completed"
+
+    return "Not Recorded"
+
+
 def build_result_summary(records):
-    """Calculate assessment result and mode statistics."""
+    """Calculate execution and observation statistics."""
 
     statuses = Counter(
-        str(record.get("status", "Unknown")).strip().title()
+        str(record.get("status") or "Unknown").strip().title()
         for record in records
     )
 
     modes = Counter(
-        str(record.get("assessment_mode") or "Not recorded").strip()
+        str(
+            record.get("assessment_mode")
+            or "Not recorded"
+        ).strip()
+        for record in records
+    )
+
+    observations = Counter(
+        classify_observation(record)
         for record in records
     )
 
@@ -200,17 +434,19 @@ def build_result_summary(records):
         "reflection_analysis": modes.get("Reflection Analysis", 0),
         "not_recorded": modes.get("Not recorded", 0),
 
+        "observations": observations,
         "modes": modes,
+        "statuses": statuses,
     }
 
 
 def add_summary_section(lines, records):
-    """Append assessment statistics to the report."""
+    """Append overall statistics to the report."""
 
     summary = build_result_summary(records)
 
     lines.extend([
-        "2. ASSESSMENT SUMMARY",
+        "2. OVERALL ASSESSMENT SUMMARY",
         "-" * 65,
         f"Total results       : {summary['total']}",
         f"Completed           : {summary['completed']}",
@@ -223,12 +459,110 @@ def add_summary_section(lines, records):
         f"- Reflection Analysis : {summary['reflection_analysis']}",
         f"- Not recorded        : {summary['not_recorded']}",
         "",
+        "Results by marker observation:",
     ])
+
+    for label in (
+        "Marker Observed",
+        "Marker Not Observed",
+        "Inconclusive",
+        "Assessment Not Completed",
+        "Not Recorded",
+    ):
+        lines.append(
+            f"- {label:<29}: "
+            f"{summary['observations'].get(label, 0)}"
+        )
+
+    lines.append("")
 
     return summary
 
 
-# Result section formatting
+def build_category_summary(records):
+    """Calculate record totals for each category."""
+
+    category_records = {}
+
+    for record in records:
+
+        metadata = extract_test_metadata(record)
+        category_id = metadata["category_id"]
+
+        if not category_id:
+            continue
+
+        if category_id not in category_records:
+            category_records[category_id] = {
+                "category_name": metadata["category_name"],
+                "total": 0,
+                "completed": 0,
+                "failed": 0,
+                "observed": 0,
+                "not_observed": 0,
+                "inconclusive": 0,
+            }
+
+        summary = category_records[category_id]
+        summary["total"] += 1
+
+        status = str(
+            record.get("status") or ""
+        ).strip().lower()
+
+        if status == "completed":
+            summary["completed"] += 1
+
+        elif status == "failed":
+            summary["failed"] += 1
+
+        observation = classify_observation(record)
+
+        if observation == "Marker Observed":
+            summary["observed"] += 1
+
+        elif observation == "Marker Not Observed":
+            summary["not_observed"] += 1
+
+        elif observation == "Inconclusive":
+            summary["inconclusive"] += 1
+
+    return category_records
+
+
+def add_category_summary(lines, records, section_title):
+    """Append category-level statistics."""
+
+    category_summary = build_category_summary(records)
+
+    lines.extend([
+        section_title,
+        "-" * 65,
+    ])
+
+    if not category_summary:
+        lines.extend([
+            "No category information was available in these records.",
+            "",
+        ])
+        return
+
+    for category_id in sorted(category_summary):
+
+        item = category_summary[category_id]
+
+        lines.extend([
+            f"{category_id} - {item['category_name']}",
+            f"  Total records       : {item['total']}",
+            f"  Completed           : {item['completed']}",
+            f"  Failed              : {item['failed']}",
+            f"  Marker observed     : {item['observed']}",
+            f"  Marker not observed : {item['not_observed']}",
+            f"  Inconclusive        : {item['inconclusive']}",
+            "",
+        ])
+
+
 def add_result_section(lines, records, section_title):
     """Append individual assessment records."""
 
@@ -241,34 +575,64 @@ def add_result_section(lines, records, section_title):
 
     for index, record in enumerate(records, start=1):
 
+        metadata = extract_test_metadata(record)
+
+        target = normalize_record_target(record) or "Not recorded"
+
         lines.extend([
             f"Result {index}",
             "-" * 40,
+            f"Target          : {target}",
+            f"Category        : {metadata['category_id'] or 'Not recorded'}",
+            f"Category Name   : {metadata['category_name']}",
+            f"Variant         : {metadata['variant_id'] or 'Not recorded'}",
+            f"Variant Name    : {metadata['variant_name']}",
             f"Test case       : {record.get('test_case', 'Unknown')}",
             f"Assessment mode : {record.get('assessment_mode') or 'Not recorded'}",
+            f"Execution status: {record.get('status', 'Unknown')}",
+            f"Observation     : {classify_observation(record)}",
             f"Timestamp       : {record.get('timestamp', 'Unknown')}",
-            f"Status          : {record.get('status', 'Unknown')}",
             f"Details         : {record.get('details', 'No details recorded')}",
             "",
         ])
 
 
-# Report generation
 def build_report(target, records):
     """Build the complete security report."""
 
     generated_at = datetime.now(timezone.utc).astimezone()
 
-    # Sort all records chronologically
-    ordered_records = sort_records(records)
+    # Separate records with valid and invalid timestamps.
+    valid_records = [
+        record
+        for record in records
+        if parse_timestamp(record) is not None
+    ]
 
-    # Group records into assessment sessions
+    invalid_timestamp_records = [
+        record
+        for record in records
+        if parse_timestamp(record) is None
+    ]
+
+    ordered_records = sort_records(valid_records)
+
+    # Group only valid timestamp records into sessions
     sessions = group_assessment_sessions(ordered_records)
 
-    # Identify the latest assessment session
+    # Select the latest session using valid timestamps
     latest_session = sessions[-1] if sessions else []
 
-    # Retrieve testing configuration saved with the latest session
+    # Invalid timestamp records remain historical
+    historical_records = [
+        record
+        for session in sessions[:-1]
+        for record in session
+    ]
+
+    historical_records.extend(invalid_timestamp_records)
+
+    # Retrieve configuration from the latest session
     latest_config_record = next(
         (
             record
@@ -279,27 +643,19 @@ def build_report(target, records):
         {},
     )
 
-    testing_page = latest_config_record.get(
-        "testing_page"
-    ) or "Not recorded"
+    testing_page = (
+        latest_config_record.get("testing_page")
+        or "Not recorded"
+    )
 
-    input_selector = latest_config_record.get(
-        "input_selector"
-    ) or "Not recorded"
+    input_selector = (
+        latest_config_record.get("input_selector")
+        or "Not recorded"
+    )
 
-    # Calculate statistics for the latest session
     latest_summary = build_result_summary(latest_session)
 
-    # Separate earlier sessions as historical records
-    historical_records = (
-        [
-            record
-            for session in sessions[:-1]
-            for record in session
-        ]
-        if sessions
-        else []
-    )
+    overall_summary = build_result_summary(ordered_records)
 
     lines = [
         "=" * 65,
@@ -320,25 +676,50 @@ def build_report(target, records):
         "",
     ]
 
+    # Overall summary
     add_summary_section(lines, ordered_records)
 
+    # Category summary across all valid timestamp records
+    add_category_summary(
+        lines,
+        ordered_records,
+        "3. OVERALL RESULTS BY CATEGORY",
+    )
+
+    # Latest session information
     lines.extend([
-        "3. LATEST ASSESSMENT SESSION",
+        "4. LATEST ASSESSMENT SESSION",
         "-" * 65,
         (
             f"Session grouping    : Records separated by more than "
-            f"{SESSION_GAP_MINUTES} minutes are treated as separate sessions."
+            f"{SESSION_GAP_MINUTES} minutes are treated as separate sessions "
+            f"when no matching session ID is available."
         ),
         f"Latest session size : {len(latest_session)}",
         "",
-        "Latest session summary:",
+        "Latest session execution summary:",
         f"Total test cases    : {latest_summary['total']}",
         f"Completed           : {latest_summary['completed']}",
         f"Failed              : {latest_summary['failed']}",
         f"Cancelled           : {latest_summary['cancelled']}",
         f"Other statuses      : {latest_summary['other']}",
         "",
+        "Latest session observation summary:",
     ])
+
+    for label in (
+        "Marker Observed",
+        "Marker Not Observed",
+        "Inconclusive",
+        "Assessment Not Completed",
+        "Not Recorded",
+    ):
+        lines.append(
+            f"- {label:<29}: "
+            f"{latest_summary['observations'].get(label, 0)}"
+        )
+
+    lines.append("")
 
     if latest_session:
 
@@ -346,37 +727,53 @@ def build_report(target, records):
         last_timestamp = parse_timestamp(latest_session[-1])
 
         lines.append(
-            f"Session started     : "
-            f"{first_timestamp.isoformat() if first_timestamp else 'Unknown'}"
+            f"Session started     : {first_timestamp.isoformat()}"
         )
 
         lines.append(
-            f"Session ended       : "
-            f"{last_timestamp.isoformat() if last_timestamp else 'Unknown'}"
+            f"Session ended       : {last_timestamp.isoformat()}"
         )
 
+        session_ids = {
+            record.get("session_id")
+            for record in latest_session
+            if record.get("session_id")
+        }
+
+        if session_ids:
+            lines.append(
+                f"Session ID          : {', '.join(sorted(session_ids))}"
+            )
+
         lines.append("")
+
+        add_category_summary(
+            lines,
+            latest_session,
+            "LATEST SESSION RESULTS BY CATEGORY",
+        )
 
         add_result_section(
             lines,
             latest_session,
-            "LATEST SESSION RESULTS",
+            "LATEST SESSION INDIVIDUAL RESULTS",
         )
 
     else:
+        lines.extend([
+            "No latest assessment session with valid timestamps available.",
+            "",
+        ])
 
-        lines.append("No latest assessment session available.")
-        lines.append("")
-
+    # Historical results
     lines.extend([
-        "4. HISTORICAL ASSESSMENT RESULTS",
+        "5. HISTORICAL ASSESSMENT RESULTS",
         "-" * 65,
         f"Historical records: {len(historical_records)}",
         "",
     ])
 
     if historical_records:
-
         add_result_section(
             lines,
             historical_records,
@@ -384,22 +781,43 @@ def build_report(target, records):
         )
 
     else:
+        lines.extend([
+            "No previous assessment records.",
+            "",
+        ])
 
-        lines.append("No previous assessment records.")
-        lines.append("")
+    # Records with invalid timestamps
+    if invalid_timestamp_records:
+        lines.extend([
+            "NOTE: Some historical records have missing or invalid timestamps.",
+            (
+                f"These records were kept as historical records: "
+                f"{len(invalid_timestamp_records)}"
+            ),
+            "",
+        ])
 
+    # Interpretation
     lines.extend([
-        "5. SECURITY INTERPRETATION",
+        "6. SECURITY INTERPRETATION",
         "-" * 65,
         (
-            "Input Observation records how the configured input field "
-            "handles the harmless test marker without form submission."
+            "Input Observation records the placement of a harmless marker "
+            "in the configured input field without form submission."
         ),
         (
-            "Reflection Analysis records the operator's observation "
-            "of whether the harmless marker is reflected by the application."
+            "Reflection Analysis records the operator's reported observation "
+            "of whether the harmless marker appeared in the application."
         ),
         "",
+        (
+            "A completed assessment only means the assessment process "
+            "completed. It does not mean an XSS vulnerability was found."
+        ),
+        (
+            "A marker observation is not independent proof of reflection "
+            "unless the returned application content has been verified."
+        ),
         (
             "Marker reflection alone does not confirm an XSS vulnerability."
         ),
@@ -410,26 +828,32 @@ def build_report(target, records):
         "",
     ])
 
+    # Limitations.
     lines.extend([
-        "6. LIMITATIONS",
+        "7. LIMITATIONS",
         "-" * 65,
         "- Only the configured local target and input field were assessed.",
         "- Testing used harmless text markers.",
         "- No executable JavaScript payloads were submitted.",
         "- No data extraction or destructive testing was performed.",
         "- Results depend on the configured test case and selectors.",
-        "- Historical session grouping uses a timestamp-gap heuristic.",
+        "- Older records may not contain category or variant metadata.",
         "- Older records may not contain assessment mode information.",
+        "- Older sessions are grouped using a timestamp-gap heuristic.",
+        "- Marker observation may depend on operator input.",
         "",
     ])
 
+    # Recommendations
     lines.extend([
-        "7. RECOMMENDATIONS",
+        "8. RECOMMENDATIONS",
         "-" * 65,
         "- Review how user-controlled input is handled by the application.",
         "- Apply context-appropriate output encoding.",
         "- Validate input on the server where appropriate.",
-        "- Record assessment session identifiers in future versions.",
+        "- Store session IDs to improve future session grouping.",
+        "- Record category and variant metadata for every new assessment.",
+        "- Record observation outcomes separately from execution status.",
         "- Conduct further authorized security testing when required.",
         "",
         "=" * 65,
@@ -451,10 +875,10 @@ def generate_security_report(target):
     if not target:
         raise ValueError("No target was provided.")
 
-    # Load saved assessment history
+    # Load all supported assessment history
     records = load_assessment_history()
 
-    # Select records belonging to the configured target
+    # Filter records for the selected target
     target_records = filter_target_results(records, target)
 
     if not target_records:
@@ -477,10 +901,12 @@ def generate_security_report(target):
             f"Unable to create report directory: {error}"
         ) from error
 
-    # Generate a unique report filename
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    # Use microseconds to reduce filename collisions
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
-    report_file = REPORT_DIR / f"xss_pg_report_{timestamp}.txt"
+    report_file = REPORT_DIR / (
+        f"xss_pg_report_{timestamp}.txt"
+    )
 
     # Save report
     try:

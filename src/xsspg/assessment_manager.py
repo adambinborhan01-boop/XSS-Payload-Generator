@@ -1,3 +1,4 @@
+
 """
 assessment_manager.py - XSS-PG Assessment Integration Layer
 
@@ -12,16 +13,19 @@ Coordinates:
 - Harmless marker observation
 - Manual reflection review
 - Assessment result logging
+- Category and variant metadata
+- Assessment session identification
 
 Security:
 - Only authorized localhost targets are permitted.
-- Only harmless text markers are accepted.
+- Only approved harmless text markers are accepted.
 - Testing form submission is not automated.
 - Reflection review requires operator interaction.
 - Credentials are not written to result logs.
 """
 
 import re
+import uuid
 
 from urllib.request import (
     Request,
@@ -34,16 +38,15 @@ from urllib.error import URLError, HTTPError
 from urllib.parse import urljoin, urlsplit
 from getpass import getpass
 
-try:
-    from .security import ScopeError, normalize_local_target
-    from .browser_test import BrowserAssessmentSession
-    from .results_log import save_result
+from .security import ScopeError, normalize_local_target
+from .browser_test import BrowserAssessmentSession
+from .results_log import save_result
+from .markers import ALLOWED_MARKERS
 
-except ImportError:
-    from security import ScopeError, normalize_local_target
-    from browser_test import BrowserAssessmentSession
-    from results_log import save_result
 
+# --------------------------------------------------
+# SAFE LOCAL REDIRECT HANDLER
+# --------------------------------------------------
 
 class SafeLocalRedirectHandler(HTTPRedirectHandler):
     """
@@ -106,7 +109,11 @@ class SafeLocalRedirectHandler(HTTPRedirectHandler):
 
         except (ScopeError, ValueError):
             return None
-        
+
+
+# --------------------------------------------------
+# ASSESSMENT MANAGER
+# --------------------------------------------------
 
 class AssessmentManager:
     """
@@ -114,6 +121,9 @@ class AssessmentManager:
 
     One BrowserAssessmentSession is used for all test cases
     in a single assessment run.
+
+    One session ID is shared by all records generated
+    during the same run.
     """
 
     def __init__(
@@ -131,6 +141,135 @@ class AssessmentManager:
         self.mode_config = None
         self.login_config = None
 
+        # Generated once for each assessment run.
+        self.session_id = None
+
+    # --------------------------------------------------
+    # SESSION IDENTIFICATION
+    # --------------------------------------------------
+
+    def create_session_id(self):
+        """Generate a unique assessment session identifier."""
+
+        self.session_id = str(uuid.uuid4())
+
+        return self.session_id
+
+    # --------------------------------------------------
+    # TEST CASE METADATA
+    # --------------------------------------------------
+
+    def get_test_metadata(self, test_case):
+        """
+        Retrieve category and variant metadata.
+
+        Supports explicitly provided metadata and names such as:
+            [CAT-06][JS-02] Double-Quoted String
+
+        Existing test cases containing only name and value
+        remain supported.
+        """
+
+        if not isinstance(test_case, dict):
+            return {
+                "category_id": None,
+                "category_name": None,
+                "variant_id": None,
+                "variant_name": None,
+            }
+
+        name = str(test_case.get("name") or "")
+
+        category_match = re.search(
+            r"\b(CAT-\d{2})\b",
+            name,
+            re.IGNORECASE,
+        )
+
+        variant_match = re.search(
+            r"\b(ST|EH|SVG|AT|URL|JS|DOM|CSS|HTML)-\d{2}\b",
+            name,
+            re.IGNORECASE,
+        )
+
+        category_id = (
+            test_case.get("category_id")
+            or (
+                category_match.group(1).upper()
+                if category_match else None
+            )
+        )
+
+        variant_id = (
+            test_case.get("variant_id")
+            or (
+                variant_match.group(0).upper()
+                if variant_match else None
+            )
+        )
+
+        return {
+            "category_id": category_id,
+            "category_name": test_case.get("category_name"),
+            "variant_id": variant_id,
+            "variant_name": (
+                test_case.get("variant_name")
+                or name
+                or "Unknown Variant"
+            ),
+        }
+
+    # --------------------------------------------------
+    # OBSERVATION CLASSIFICATION
+    # --------------------------------------------------
+
+    @staticmethod
+    def classify_observation(message, completed):
+        """
+        Classify the observation result separately from
+        the assessment execution status.
+
+        This classification uses the browser result message.
+        It does not independently verify browser behavior.
+        """
+
+        details = str(message or "").lower()
+
+        if (
+            "invalid selection" in details
+            or "no valid observation" in details
+            or "inconclusive" in details
+            or "manual review required" in details
+        ):
+            return "Inconclusive"
+
+        if (
+            "marker not observed" in details
+            or "not observed" in details
+            or "marker was not found" in details
+            or "not reflected" in details
+        ):
+            return "Marker Not Observed"
+
+        if (
+            "marker observed" in details
+            or "marker reflected" in details
+            or "marker appeared" in details
+        ):
+            return "Marker Observed"
+
+        if not completed:
+            return "Not Recorded"
+
+        if "observation completed" in details:
+            return "Not Recorded"
+
+        return "Not Recorded"
+
+    # --------------------------------------------------
+    # TARGET VALIDATION
+    # --------------------------------------------------
+
     def validate_target(self):
         """Validate that the configured target is localhost."""
 
@@ -143,7 +282,10 @@ class AssessmentManager:
         except ScopeError as exc:
             print(f"[-] Target validation failed: {exc}")
             return False
-        
+
+    # --------------------------------------------------
+    # TARGET AVAILABILITY
+    # --------------------------------------------------
 
     def check_target_availability(self):
         """
@@ -159,7 +301,6 @@ class AssessmentManager:
         try:
             target = normalize_local_target(self.target)
 
-            # Get the configured testing page path.
             page_path = self.testing_config.get("page_path")
 
             if not isinstance(page_path, str) or not page_path.strip():
@@ -167,8 +308,6 @@ class AssessmentManager:
                 return False
 
             page_path = page_path.strip()
-
-            # Validate that the page path is local.
             page_parts = urlsplit(page_path)
 
             if (
@@ -181,7 +320,6 @@ class AssessmentManager:
                 print("[-] Invalid testing page path.")
                 return False
 
-            # Build the full testing page URL.
             base_url = target.rstrip("/") + "/"
 
             testing_url = urljoin(
@@ -247,9 +385,17 @@ class AssessmentManager:
             )
             return False
 
+    # --------------------------------------------------
+    # TEST CASE VALIDATION
+    # --------------------------------------------------
 
     def validate_test_case(self, test_case):
-        """Validate a test case and its harmless text marker."""
+        """
+        Validate a test case and its harmless text marker.
+
+        Only markers explicitly listed in ALLOWED_MARKERS
+        are accepted.
+        """
 
         if not isinstance(test_case, dict):
             print("[-] Invalid test case format.")
@@ -257,7 +403,6 @@ class AssessmentManager:
 
         required_fields = (
             "name",
-            "description",
             "value",
         )
 
@@ -274,15 +419,18 @@ class AssessmentManager:
             print("[-] Test marker must be a string.")
             return False
 
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", marker):
+        if marker not in ALLOWED_MARKERS:
             print(
-                "[-] Invalid marker. Use only letters, numbers, "
-                "underscores and hyphens (maximum 200 characters)."
+                "[-] Invalid test marker. "
+                "Only approved harmless markers are accepted."
             )
             return False
 
         return True
 
+    # --------------------------------------------------
+    # BROWSER LOGIN CONFIGURATION
+    # --------------------------------------------------
 
     def configure_browser_login(self):
         """
@@ -292,10 +440,12 @@ class AssessmentManager:
         They are not saved in assessment result logs.
         """
 
-        print("\n--- Browser Authentication Configuration ---")
+        print("\n" + "=" * 55)
+        print("BROWSER AUTHENTICATION SETUP".center(55))
+        print("=" * 55)
 
         answer = input(
-            "Does this application require login first? (yes/no): "
+            "\nDoes this application require login first? (yes/no): "
         ).strip().lower()
 
         if answer not in ("yes", "y"):
@@ -307,18 +457,22 @@ class AssessmentManager:
             }
 
         login_path = input(
-            "Login page path (default: /login.php): "
+            "\nLogin Page Path (default: /login.php): "
         ).strip()
 
         if not login_path:
             login_path = "/login.php"
 
-        # Only accept a local path, not an external URL.
+        login_parts = urlsplit(login_path)
+
         if (
             not login_path.startswith("/")
             or login_path.startswith("//")
-            or "://" in login_path
+            or login_parts.scheme
+            or login_parts.netloc
             or "\\" in login_path
+            or "\x00" in login_path
+            or any(ord(character) < 32 for character in login_path)
         ):
             print("[-] Invalid login page path.")
             return None
@@ -336,78 +490,50 @@ class AssessmentManager:
             "username": username,
             "password": password,
         }
-    
+
+    # --------------------------------------------------
+    # BROWSER ASSESSMENT MODE
+    # --------------------------------------------------
 
     def configure_browser_mode(self):
         """
-        Configure the browser assessment mode.
+        Configure Reflection Analysis as the only browser mode.
 
-        Input Observation:
-            Places a harmless marker into the configured input.
-            Does not submit the testing form.
+        The browser opens the configured testing page,
+        locates the configured input and inserts a harmless marker.
 
-        Reflection Analysis:
-            Allows the operator to manually submit the marker
-            and review the returned page.
+        The operator is responsible for manual form submission
+        and reviewing the returned page.
         """
 
-        print("\n--- Browser Assessment Mode ---")
+        print("\n" + "=" * 55)
+        print("BROWSER ASSESSMENT MODE".center(55))
+        print("=" * 55)
 
-        print(
-            "1. Input Observation "
-            "(does not submit the testing form)"
-        )
+        print("\nSelected Mode : Reflection Analysis")
 
-        print(
-            "2. Reflection Analysis "
-            "(manual marker submission and review)"
-        )
+        print("\nAssessment Process:")
+        print("- Opens the configured testing page.")
+        print("- Locates the configured input field.")
+        print("- Inserts the harmless test marker.")
+        print("- Allows manual form submission and review.")
 
-        choice = input(
-            "Choose assessment mode (1/2): "
-        ).strip()
+        print("\nSecurity Notice:")
+        print("- Chromium will remain visible.")
+        print("- XSS-PG will not automatically submit the form.")
+        print("- Only approved harmless markers are used.")
+        print("- Reflection alone does not confirm XSS.")
 
-        if choice == "1":
-            print("[+] Input Observation selected.")
+        print("\n[+] Reflection Analysis selected.")
 
-            return {
-                "submit_marker": False,
-                "submit_selector": None,
-            }
+        return {
+            "submit_marker": True,
+            "submit_selector": None,
+        }
 
-        if choice == "2":
-            print("\n[!] Reflection Analysis selected.")
-
-            print(
-                "[!] Chromium will remain visible."
-            )
-
-            print(
-                "[!] You must submit the harmless marker manually."
-            )
-
-            print(
-                "[!] XSS-PG will not automatically click "
-                "the testing form's submit button."
-            )
-
-            confirmation = input(
-                "Confirm that you are authorized to perform "
-                "this local test? (yes/no): "
-            ).strip().lower()
-
-            if confirmation not in ("yes", "y"):
-                print("[-] Assessment cancelled.")
-                return None
-
-            return {
-                "submit_marker": True,
-                "submit_selector": None,
-            }
-
-        print("[-] Invalid assessment mode.")
-        return None
-
+    # --------------------------------------------------
+    # CONFIGURE ASSESSMENT
+    # --------------------------------------------------
 
     def configure_assessment(self):
         """
@@ -442,6 +568,9 @@ class AssessmentManager:
 
         return True
 
+    # --------------------------------------------------
+    # CLEAR CREDENTIALS
+    # --------------------------------------------------
 
     def clear_credentials(self):
         """
@@ -459,6 +588,9 @@ class AssessmentManager:
 
         print("[*] Authentication credential references cleared.")
 
+    # --------------------------------------------------
+    # RESULT LOGGING
+    # --------------------------------------------------
 
     def _record(
         self,
@@ -466,12 +598,12 @@ class AssessmentManager:
         status,
         details,
         assessment_mode=None,
+        observation_status=None,
     ):
         """
         Save assessment results without credentials.
 
-        Also records the testing page and input selector
-        used during the assessment.
+        Includes category, variant and session metadata.
         """
 
         try:
@@ -483,13 +615,10 @@ class AssessmentManager:
             else:
                 test_name = str(test_case)
 
-            testing_page = self.testing_config.get(
-                "page_path"
-            )
+            metadata = self.get_test_metadata(test_case)
 
-            input_selector = self.testing_config.get(
-                "input_selector"
-            )
+            testing_page = self.testing_config.get("page_path")
+            input_selector = self.testing_config.get("input_selector")
 
             log_path = save_result(
                 target=self.target,
@@ -499,6 +628,14 @@ class AssessmentManager:
                 assessment_mode=assessment_mode,
                 testing_page=testing_page,
                 input_selector=input_selector,
+
+                category_id=metadata["category_id"],
+                category_name=metadata["category_name"],
+                variant_id=metadata["variant_id"],
+                variant_name=metadata["variant_name"],
+
+                observation_status=observation_status,
+                session_id=self.session_id,
             )
 
             if log_path:
@@ -512,6 +649,10 @@ class AssessmentManager:
                 f"{type(exc).__name__}: {exc}"
             )
 
+    # --------------------------------------------------
+    # RUN MULTIPLE ASSESSMENTS
+    # --------------------------------------------------
+
     def run_assessments(self, test_cases=None):
         """
         Run multiple test cases using one browser session.
@@ -519,14 +660,21 @@ class AssessmentManager:
         The browser is opened once.
         Authentication is performed once.
         The same browser session is reused for all test cases.
+
+        All records share one session ID.
         """
 
         if test_cases is None:
             test_cases = self.test_cases
 
-        print("\n========== XSS-PG AUTOMATED ASSESSMENT ==========")
+        self.create_session_id()
 
-        # Validate target
+        print("\n" + "=" * 55)
+        print("XSS-PG AUTOMATED ASSESSMENT".center(55))
+        print("=" * 55)
+        print(f"[+] Assessment Session ID: {self.session_id}")
+
+        # Validate target.
         if not self.validate_target():
             for test_case in test_cases:
                 self._record(
@@ -538,7 +686,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Validate testing configuration
+        # Validate testing configuration.
         page_path = self.testing_config.get("page_path")
         input_selector = self.testing_config.get("input_selector")
 
@@ -555,7 +703,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Check assessment mode
+        # Check assessment mode.
         if self.mode_config is None:
             print("[-] Assessment mode has not been configured.")
 
@@ -569,7 +717,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Check authentication configuration
+        # Check authentication configuration.
         if self.login_config is None:
             print("[-] Authentication configuration is missing.")
 
@@ -580,9 +728,10 @@ class AssessmentManager:
                     "Authentication configuration is missing.",
                 )
 
+            self.clear_credentials()
             return []
 
-        # Check the configured testing page
+        # Check testing page availability.
         if not self.check_target_availability():
             for test_case in test_cases:
                 self._record(
@@ -594,7 +743,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Validate test cases before opening browser
+        # Validate test cases before opening the browser.
         valid_test_cases = []
 
         for test_case in test_cases:
@@ -612,7 +761,7 @@ class AssessmentManager:
             self.clear_credentials()
             return []
 
-        # Step 7: Determine assessment mode.
+        # Determine assessment mode.
         manual_review = self.mode_config["submit_marker"]
 
         mode_name = (
@@ -628,8 +777,8 @@ class AssessmentManager:
         print(f"[+] Valid test cases: {len(valid_test_cases)}")
 
         results = []
+        processed_count = 0
 
-        # Create ONE browser session for all test cases
         try:
             login = self.login_config
 
@@ -650,7 +799,7 @@ class AssessmentManager:
                         "for this browser session."
                     )
 
-                # Process all test cases in the same session
+                # Reuse one browser session for all test cases.
                 for index, test_case in enumerate(
                     valid_test_cases,
                     start=1,
@@ -660,9 +809,7 @@ class AssessmentManager:
                         f"{index}/{len(valid_test_cases)} =========="
                     )
 
-                    print(
-                        f"[+] Test case: {test_case['name']}"
-                    )
+                    print(f"[+] Test case: {test_case['name']}")
 
                     try:
                         browser_result = browser_session.observe_marker(
@@ -680,14 +827,21 @@ class AssessmentManager:
                         else:
                             status = "Failed"
 
+                        observation_status = self.classify_observation(
+                            browser_result.message,
+                            browser_result.completed,
+                        )
+
                         self._record(
                             test_case,
                             status,
                             browser_result.message,
                             assessment_mode=mode_name,
+                            observation_status=observation_status,
                         )
 
                         results.append(browser_result)
+                        processed_count += 1
 
                     except Exception as exc:
                         error_message = (
@@ -702,9 +856,11 @@ class AssessmentManager:
                             "Failed",
                             error_message,
                             assessment_mode=mode_name,
+                            observation_status="Not Recorded",
                         )
 
                         results.append(None)
+                        processed_count += 1
 
         except Exception as exc:
             error_message = (
@@ -714,27 +870,30 @@ class AssessmentManager:
 
             print(f"[-] {error_message}")
 
-            # Record failures for test cases that did not
-            # produce a result before the browser session failed
-            completed_count = len(results)
-
-            for test_case in valid_test_cases[completed_count:]:
+            # Record failures for test cases not yet processed.
+            for test_case in valid_test_cases[processed_count:]:
                 self._record(
                     test_case,
                     "Failed",
                     error_message,
                     assessment_mode=mode_name,
+                    observation_status="Not Recorded",
                 )
 
         finally:
-            # Clear credential references
             self.clear_credentials()
 
-        print("\n========== ASSESSMENT FINISHED ==========")
+        print("\n" + "=" * 55)
+        print("ASSESSMENT FINISHED".center(55))
+        print("=" * 55)
+        print(f"[+] Assessment Session ID: {self.session_id}")
         print("[+] Browser assessment session closed.")
 
         return results
 
+    # --------------------------------------------------
+    # RUN ONE ASSESSMENT
+    # --------------------------------------------------
 
     def run_assessment(self, test_case):
         """

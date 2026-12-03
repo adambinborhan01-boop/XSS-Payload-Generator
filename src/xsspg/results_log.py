@@ -6,21 +6,56 @@ Stores local assessment history in JSON Lines format.
 The logger records non-sensitive assessment metadata only.
 It does not store cookies, credentials, response bodies,
 or raw submitted test values.
+
+New records support category, variant, observation and
+session metadata while remaining compatible with older calls.
 """
 
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timezone
-
-# Store output beside the project rather than depending
-# on the terminal's current working directory
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 LOG_FILE = OUTPUT_DIR / "xss_pg_results.jsonl"
 
+def extract_test_metadata(test_case):
+    """
+    Extract category and variant IDs from a test-case name.
 
-# Save Assessment Result
+    Example:
+        [CAT-06][JS-02] Double-Quoted String
+
+    Returns:
+        Dictionary containing category_id and variant_id.
+    """
+
+    text = str(test_case or "")
+
+    category_match = re.search(
+        r"\b(CAT-\d{2})\b",
+        text,
+        re.IGNORECASE,
+    )
+
+    variant_match = re.search(
+        r"\b((?:ST|EH|SVG|AT|URL|JS|DOM|CSS|HTML)-\d{2})\b",
+        text,
+        re.IGNORECASE,
+    )
+
+    return {
+        "category_id": (
+            category_match.group(1).upper()
+            if category_match else None
+        ),
+        "variant_id": (
+            variant_match.group(1).upper()
+            if variant_match else None
+        ),
+    }
+
 def save_result(
     target: str,
     test_case: str,
@@ -30,39 +65,63 @@ def save_result(
     assessment_mode: str | None = None,
     testing_page: str | None = None,
     input_selector: str | None = None,
+    category_id: str | None = None,
+    category_name: str | None = None,
+    variant_id: str | None = None,
+    variant_name: str | None = None,
+    observation_status: str | None = None,
+    session_id: str | None = None,
 ) -> str | None:
     """
     Save one assessment record locally.
 
-    Args:
-        target: Authorized assessment target.
-        test_case: Name of the test case used.
-        status: Assessment execution status.
-        details: Non-sensitive summary of the result.
-        security_level: Optional security configuration.
-        assessment_mode: Input Observation or Reflection Analysis.
-        testing_page: Configured testing page path.
-        input_selector: CSS selector of the configured input field.
+    The original parameters are retained for compatibility.
+
+    New optional metadata:
+        category_id: Category identifier, e.g. CAT-06.
+        category_name: Category name.
+        variant_id: Variant identifier, e.g. JS-02.
+        variant_name: Variant name.
+        observation_status: Marker observation outcome.
+        session_id: Identifier shared by records in one session.
 
     Returns:
-        The log file path if successful, otherwise None.
+        Log file path if successful, otherwise None.
     """
+
+    extracted = extract_test_metadata(test_case)
+
+    # Use explicitly provided IDs first
+    # Otherwise, try extracting them from the test-case name
+    category_id = category_id or extracted["category_id"]
+    variant_id = variant_id or extracted["variant_id"]
 
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "target": str(target),
         "testing_page": testing_page,
         "input_selector": input_selector,
+
         "test_case": str(test_case),
+
+        "category_id": category_id,
+        "category_name": category_name,
+        "variant_id": variant_id,
+        "variant_name": variant_name,
+
         "assessment_mode": assessment_mode,
         "status": str(status),
+        "observation_status": observation_status,
         "details": str(details),
+
         "security_level": security_level,
+        "session_id": session_id,
+
         "record_type": "assessment_history",
         "storage": "local",
     }
 
-    # Create output directory if it does not exist
+    # Create output directory
     try:
         OUTPUT_DIR.mkdir(
             parents=True,
@@ -74,7 +133,7 @@ def save_result(
         print("[!] Assessment result was not saved.")
         return None
 
-    # Append the new record as one JSON line
+    # Append one JSON record
     try:
         with LOG_FILE.open(
             "a",
@@ -95,13 +154,14 @@ def save_result(
         print("[!] Assessment result was not saved.")
         return None
 
-
 def load_results() -> list[dict]:
     """
     Load saved assessment history.
 
-    Invalid or unreadable records are skipped so that
-    one damaged line does not prevent history loading.
+    Supports:
+    - New assessment_history records.
+    - Older dictionary records without record_type.
+    - Valid records even if another line is damaged.
     """
 
     if not LOG_FILE.exists():
@@ -123,8 +183,19 @@ def load_results() -> list[dict]:
                 try:
                     entry = json.loads(line)
 
-                    if isinstance(entry, dict):
-                        results.append(entry)
+                    if not isinstance(entry, dict):
+                        continue
+
+                    record_type = entry.get("record_type")
+
+                    # Accept legacy records without record_type
+                    if record_type not in (
+                        None,
+                        "assessment_history",
+                    ):
+                        continue
+
+                    results.append(entry)
 
                 except json.JSONDecodeError:
                     print(
@@ -140,15 +211,13 @@ def load_results() -> list[dict]:
 
 
 def display_results():
-    """
-    Display saved assessment records in the terminal.
-    """
+    """Display saved assessment records in the terminal."""
 
     results = load_results()
 
-    print("\n" + "=" * 55)
+    print("\n" + "=" * 65)
     print(" XSS-PG ASSESSMENT HISTORY")
-    print("=" * 55)
+    print("=" * 65)
 
     if not results:
         print("[!] No assessment records found.")
@@ -157,62 +226,81 @@ def display_results():
     for index, entry in enumerate(results, start=1):
 
         print(f"\nRecord #{index}")
+        print("-" * 45)
 
         print(
-            f"Timestamp : "
-            f"{entry.get('timestamp', 'N/A')}"
+            f"Timestamp         : "
+            f"{entry.get('timestamp') or 'Not recorded'}"
         )
 
-        target = entry.get("target", "N/A")
+        target = entry.get("target", "Not recorded")
 
-        # Handle older records where the target was
-        # accidentally saved as a test-case dictionary
+        # Handle legacy dictionary-valued targets.
         if isinstance(target, dict):
-            target = target.get("name", "Legacy record")
+            target = (
+                target.get("url")
+                or target.get("target")
+                or target.get("name")
+                or "Legacy target"
+            )
 
-        print(f"Target    : {target}")
+        print(f"Target            : {target}")
 
-        # Display testing configuration
         print(
-            f"Testing Page : "
+            f"Testing Page      : "
             f"{entry.get('testing_page') or 'Not recorded'}"
         )
 
         print(
-            f"Input Selector : "
+            f"Input Selector    : "
             f"{entry.get('input_selector') or 'Not recorded'}"
         )
 
         print(
-            f"Test      : "
-            f"{entry.get('test_case', 'N/A')}"
-        )
-
-        assessment_mode = entry.get("assessment_mode")
-
-        if assessment_mode:
-            print(f"Mode      : {assessment_mode}")
-        else:
-            print("Mode      : Not recorded")
-
-        print(
-            f"Status    : "
-            f"{entry.get('status', 'N/A')}"
+            f"Category          : "
+            f"{entry.get('category_id') or 'Not recorded'}"
         )
 
         print(
-            f"Details   : "
-            f"{entry.get('details', 'N/A')}"
+            f"Variant           : "
+            f"{entry.get('variant_id') or 'Not recorded'}"
         )
 
-        security_level = entry.get("security_level")
+        print(
+            f"Test Case         : "
+            f"{entry.get('test_case') or 'Not recorded'}"
+        )
 
-        if security_level:
+        print(
+            f"Assessment Mode   : "
+            f"{entry.get('assessment_mode') or 'Not recorded'}"
+        )
+
+        print(
+            f"Execution Status  : "
+            f"{entry.get('status') or 'Not recorded'}"
+        )
+
+        print(
+            f"Observation       : "
+            f"{entry.get('observation_status') or 'Not recorded'}"
+        )
+
+        print(
+            f"Details           : "
+            f"{entry.get('details') or 'Not recorded'}"
+        )
+
+        if entry.get("session_id"):
+            print(f"Session ID        : {entry['session_id']}")
+
+        if entry.get("security_level"):
             print(
-                f"Security Level : {security_level}"
+                f"Security Level    : "
+                f"{entry['security_level']}"
             )
 
-    print("\n" + "-" * 55)
+    print("\n" + "=" * 65)
     print(f"Total records : {len(results)}")
     print(f"Local file    : {LOG_FILE}")
-    print("-" * 55)
+    print("=" * 65)

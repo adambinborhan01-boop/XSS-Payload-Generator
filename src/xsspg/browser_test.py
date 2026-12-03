@@ -22,11 +22,11 @@ Automated submission of testing markers and JavaScript
 execution are not performed by this module.
 """
 
-import re
 from dataclasses import dataclass
 from urllib.parse import urljoin, urlsplit
 
 from .security import ScopeError, normalize_local_target
+from .markers import ALLOWED_PAYLOADS
 
 
 @dataclass(frozen=True)
@@ -94,20 +94,22 @@ def _is_same_origin(request_url: str, target: str) -> bool:
         return False
 
 
-# Marker validation
+# Markers validation
 def _is_safe_marker(marker: str) -> bool:
-    """Accept only simple, non-executable test markers."""
+    """
+    Accept only approved harmless markers from payloads.py.
 
-    return bool(
+    This allows the four predefined markers, including the
+    special-character marker, without allowing arbitrary values.
+    """
+
+    return (
         isinstance(marker, str)
-        and re.fullmatch(
-            r"[A-Za-z0-9_-]{1,200}",
-            marker,
-        )
+        and marker in ALLOWED_PAYLOADS
     )
 
 
-# Login field detection
+# Login page detection
 def _find_visible_field(page, selectors):
     """Find the first visible and enabled matching field."""
 
@@ -123,7 +125,6 @@ def _find_visible_field(page, selectors):
     return None
 
 
-# Login Field Visibility Check
 def _login_fields_still_visible(page) -> bool:
     """Check whether a visible password field remains."""
 
@@ -140,7 +141,6 @@ def _login_fields_still_visible(page) -> bool:
 
     except Exception:
         return True
-
 
 # Operator input prompt
 def _operator_prompt(message: str):
@@ -300,7 +300,7 @@ def _automatic_login(
 
     # Note:
     # This is a basic login-state check, not definitive proof
-    # that the application accepted the credentials
+    # that the application accepted the credentials.
 
 
 class BrowserAssessmentSession:
@@ -460,7 +460,8 @@ class BrowserAssessmentSession:
             # Validate marker
             if not _is_safe_marker(marker):
                 raise ValueError(
-                    "Only harmless alphanumeric markers are permitted."
+                    "Only approved harmless markers from "
+                    "payloads.py are permitted."
                 )
 
             # Validate selector
@@ -496,6 +497,7 @@ class BrowserAssessmentSession:
                     state="visible",
                     timeout=max(self.timeout_ms, 20000),
                 )
+
             except Exception as exc:
                 raise RuntimeError(
                     "The configured input did not become visible. "
@@ -530,7 +532,7 @@ class BrowserAssessmentSession:
             print("[+] Configured input was located.")
             print("[+] Harmless marker placed in the input.")
 
-
+            # Input Observation mode
             if not manual_review:
 
                 return BrowserTestResult(
@@ -541,8 +543,8 @@ class BrowserAssessmentSession:
                     self.target,
                     "Input Observation",
                 )
-            
 
+            # Manual Reflection Review mode
             print(
                 "\n========== MANUAL REFLECTION REVIEW =========="
             )
@@ -638,8 +640,6 @@ class BrowserAssessmentSession:
                 assessment_mode,
             )
 
-
-    # Close browser session and clear credentials
     def __exit__(
         self,
         exc_type,

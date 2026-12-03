@@ -1,42 +1,39 @@
 """
-cli.py - Command Line Interface for XSS-PG
+cli.py - Command-line entry point for XSS-PG
 
 Provides:
-- Target configuration
+- Local target configuration
 - Testing page and input configuration
-- Harmless reflection marker generation
-- XSS technique catalogue
+- Nine XSS educational categories
+- Forty-five educational technique variants
+- Educational payload reference viewing
 - Safe demonstrations
-- Controlled automated assessments
+- Single variant assessment
+- Category assessment
+- Full assessment
 - Assessment result viewing
 - Security report generation
 
-Only authorized localhost targets are supported.
-Automated assessments use harmless text markers.
+Security:
+- Only authorised localhost targets are supported.
+- Automated assessments use harmless text markers.
+- Executable JavaScript is not submitted or executed.
+- Reflection alone does not confirm XSS.
 """
 
-from urllib.parse import urlparse
-
-from .report_manager import generate_security_report
+from urllib.parse import urlparse, urlsplit, unquote
 
 from .payloads import (
-    PayloadProfile as MarkerProfile,
-    generate_payload as generate_marker,
-    list_variants as list_marker_variants,
+    get_categories,
+    get_variants,
+    get_variant,
+    get_generator_information,
 )
 
-from .payloads3 import (
-    PAYLOAD_CATALOG,
-    get_payload_metadata,
-)
-
-try:
-    from .assessment_manager import AssessmentManager
-    from .results_log import load_results
-
-except ImportError:
-    from assessment_manager import AssessmentManager
-    from results_log import load_results
+from .report_manager import generate_security_report
+from .assessment_manager import AssessmentManager
+from .results_log import load_results
+from .markers import ALLOWED_MARKERS
 
 
 class XSSPGCLI:
@@ -47,28 +44,22 @@ class XSSPGCLI:
         self.testing_config = None
         self.results = []
 
-        # Harmless test markers
         self.test_cases = [
             {
                 "name": "Basic Reflection Marker",
-                "description": (
-                    "Checks whether a harmless marker is reflected."
-                ),
                 "value": "XSSPG_REFLECT_TEST_001",
             },
             {
                 "name": "Uppercase Reflection Marker",
-                "description": (
-                    "Checks whether an uppercase marker is reflected."
-                ),
                 "value": "XSSPG_REFLECT_TEST_UPPER",
             },
             {
                 "name": "Numeric Reflection Marker",
-                "description": (
-                    "Checks whether a numeric marker is reflected."
-                ),
                 "value": "XSSPG_REFLECT_TEST_12345",
+            },
+            {
+                "name": "Special Character Reflection Marker",
+                "value": "XSSPG_REFLECT_TEST_<>&",
             },
         ]
 
@@ -84,26 +75,33 @@ class XSSPGCLI:
         print()
 
     def display_menu(self):
-        print("\n========== XSS-PG MAIN MENU ==========")
-
+        print("\n" + "=" * 55)
+        print("XSS-PG MAIN MENU".center(55))
+        print("=" * 55)
         print("[1] Configure Target")
         print("[2] Configure Testing Page & Input")
-        print("[3] Choose XSS-PG Category & Run Assessment")
+        print("[3] Select XSS-PG Category & Run Assessment")
         print("[4] View Assessment Results")
         print("[5] Generate Security Report")
         print("[Q] Quit")
-
-        print("======================================")
+        print("=" * 55)
 
     def run(self):
+        """Start the main CLI loop."""
+
         self.display_banner()
 
         while True:
             self.display_menu()
 
-            choice = input(
-                "\nSelect an option: "
-            ).strip().lower()
+            try:
+                choice = input(
+                    "\nSelect an option: "
+                ).strip().lower()
+
+            except (EOFError, KeyboardInterrupt):
+                print("\n\nExiting XSS-PG...")
+                break
 
             if choice == "1":
                 self.configure_target()
@@ -112,7 +110,7 @@ class XSSPGCLI:
                 self.configure_testing_page()
 
             elif choice == "3":
-                self.generate_payload_menu()
+                self.assessment_menu()
 
             elif choice == "4":
                 self.view_results()
@@ -121,7 +119,8 @@ class XSSPGCLI:
                 self.generate_report()
 
             elif choice == "q":
-                print("\n[*] Exiting XSS-PG.")
+                print("\nThank you for using XSS-PG.")
+                print("Exiting program...")
                 break
 
             else:
@@ -129,31 +128,26 @@ class XSSPGCLI:
 
 
     def configure_target(self):
-        print("\n========== CONFIGURE TARGET ==========")
-
-        print(
-            "[!] XSS-PG only supports authorized localhost testing."
-        )
-
+        print("\n" + "=" * 55)
+        print("CONFIGURE TARGET".center(55))
+        print("=" * 55)
+        print("[!] XSS-PG only supports authorized localhost testing.")
         print("[!] Examples:")
-        print("    http://127.0.0.1:4280")
-        print("    http://127.0.0.1:8081")
-        print("==================================")
+        print("    http://127.0.0.1:<port>")
+        print("    http://localhost:<port>")
+        print("    http://[::1]:<port>")
+        print("-" * 55)
 
-        target = input(
+        target_url = input(
             "\nEnter target URL: "
         ).strip()
 
-        if not target:
+        if not target_url:
             print("[!] Target URL cannot be empty.")
             return
 
-        if "://" not in target:
-            print("[!] Please include http:// or https://.")
-            return
-
         try:
-            parsed = urlparse(target)
+            parsed = urlparse(target_url)
 
             allowed_hosts = {
                 "localhost",
@@ -161,85 +155,144 @@ class XSSPGCLI:
                 "::1",
             }
 
-            hostname = parsed.hostname
+            hostname = (parsed.hostname or "").lower()
 
-            if parsed.scheme not in ("http", "https"):
-                print("[!] Only HTTP and HTTPS are supported.")
+            if parsed.scheme.lower() not in ("http", "https"):
+                print("[!] Only HTTP and HTTPS URLs are allowed.")
                 return
 
             if hostname not in allowed_hosts:
-                print("[!] Target rejected.")
-                print("[!] Only localhost targets are permitted.")
+                print(
+                    "[!] Security restriction: "
+                    "Only localhost targets are allowed."
+                )
                 return
 
             if parsed.username or parsed.password:
-                print(
-                    "[!] URLs containing embedded credentials "
-                    "are not allowed."
-                )
+                print("[!] URLs containing credentials are not allowed.")
                 return
 
             if parsed.query or parsed.fragment:
-                print("[!] Enter the base target URL only.")
                 print(
-                    "[!] Configure the testing page separately."
+                    "[!] Enter the base target URL "
+                    "without query or fragment."
                 )
                 return
 
-            self.target = target.rstrip("/")
+            if parsed.path not in ("", "/"):
+                print("[!] Enter only the base target URL.")
+                print("    Configure the testing page separately.")
+                return
 
-            # Reset testing page configuration when target changes.
+            port = parsed.port
+
+            if port is not None and not 1 <= port <= 65535:
+                print("[!] Invalid target port.")
+                return
+
+            self.target = target_url.rstrip("/")
             self.testing_config = None
 
             print("\n[+] Target configured successfully.")
-            print(f"[+] Target: {self.target}")
+            print(f"Target: {self.target}")
+            print("[+] Localhost restriction passed.")
 
-        except Exception as error:
-            print(f"[!] Invalid target URL: {error}")
+        except ValueError:
+            print("[!] Invalid target URL or port.")
 
 
     def configure_testing_page(self):
-        print("\n========== CONFIGURE TESTING PAGE ==========")
+        """Configure the relative testing page and input selector."""
+
+        print("\n" + "=" * 55)
+        print("CONFIGURE TESTING PAGE & INPUT".center(55))
+        print("=" * 55)
 
         if not self.target:
-            print(
-                "[!] Please configure a target first using option [1]."
-            )
+            print("[!] Please configure a target first.")
+            print("-" * 55)
             return
 
-        print(f"[*] Configured target: {self.target}")
+        print("[!] Testing page path IMPORTANT RULES:")
+        print("    - Use a relative page path only.")
+        print("    - Page path must start with '/'.")
+        print("    - External URLs are not permitted.")
+        print("    - Path traversal is not permitted.")
+        print("    - Backslashes and invalid characters are not permitted.")
 
-        print("\nEnter the testing page path.")
-        print("Example: /vulnerabilities/xss_r/")
+        print("\n[!] Example:")
+        print("    /feedback/submit/")
+        print("    /vulnerabilities/xss_r/")
+
+        print("-" * 55)
 
         page_path = input(
-            "\nTesting page path: "
+            "\nEnter testing page path: "
         ).strip()
 
         if not page_path:
             print("[!] Testing page path cannot be empty.")
             return
 
-        if not page_path.startswith("/") or page_path.startswith("//"):
-            print("[!] Page path must begin with a single '/'.")
-            return
+        try:
+            parts = urlsplit(page_path)
 
-        if "://" in page_path or "\\" in page_path:
-            print("[!] Enter a valid page path, not a full URL.")
-            return
+            if (
+                not page_path.startswith("/")
+                or page_path.startswith("//")
+                or parts.scheme
+                or parts.netloc
+                or "\\" in page_path
+            ):
+                print("[!] Enter a valid relative page path.")
+                return
 
-        parsed_path = urlparse(page_path)
+            decoded_path = unquote(parts.path)
 
-        if parsed_path.scheme or parsed_path.netloc:
+            if "\x00" in decoded_path or "\\" in decoded_path:
+                print("[!] Invalid characters in testing page path.")
+                return
+
+            if any(
+                segment in {".", ".."}
+                for segment in decoded_path.split("/")
+            ):
+                print("[!] Path traversal is not permitted.")
+                return
+
+            if any(ord(character) < 32 for character in page_path):
+                print("[!] Control characters are not allowed.")
+                return
+
+        except ValueError:
             print("[!] Invalid testing page path.")
             return
 
-        print("\nEnter the input selector used by the testing page.")
-        print("Example: input[name='name']")
-        print("Example: textarea[name='message']")
+        print("\n" + "-" * 55)
+        print("\n[+] Testing page path accepted.")
+
+        print("\n[!] How to identify an input CSS selector:")
+        print("    1. Open the testing page and press F12.")
+        print("    2. Select the 'Elements' tab.")
+        print("    3. Click the element selection tool.")
+        print("    4. Click the input field to be tested.")
+        print("    5. Identify its unique ID or name attribute.")
+
+        print("\n[!] input CSS selector IMPORTANT RULES:")
+        print("    - Prefer unique ID selectors (e.g. #username).")
+        print("    - Use name selectors if no ID is available.")
+        print("    - Avoid selectors matching multiple elements.")
+        print("    - Do not select Submit buttons.")
+
+        print("\n[!] Examples:")
+        print("    input[name='name']")
+        print("    input[type='text']")
+        print("    textarea[name='comment']")
+
+        print("-" * 55)
 
         input_selector = input(
-            "\nInput selector: "
+            "\nEnter input CSS selector: "
         ).strip()
 
         if not input_selector:
@@ -251,316 +304,370 @@ class XSSPGCLI:
             "input_selector": input_selector,
         }
 
-        print("\n[+] Testing page configured successfully.")
-
-        print(f"[+] Target: {self.target}")
-        print(f"[+] Page path: {page_path}")
-        print(f"[+] Input selector: {input_selector}")
-
-
-    def generate_payload_menu(self):
-        """
-        Opens the XSS category selection directly.
-        """
-
-        self.display_payload_catalogue()
-
-
-    def generate_harmless_marker(self):
-        print(
-            "\n========== HARMLESS MARKER GENERATOR =========="
-        )
-
-        try:
-            variants = list_marker_variants()
-
-            if not variants:
-                print("[!] No marker variants available.")
-                return
-
-            print("\nAvailable marker variants:")
-
-            for index, variant in enumerate(
-                variants,
-                start=1,
-            ):
-                print(f"[{index}] {variant}")
-
-            print("[Q] Back")
-
-            choice = input(
-                "\nSelect a marker variant: "
-            ).strip().lower()
-
-            if choice == "q":
-                return
-
-            if not choice.isdigit():
-                print("[!] Invalid selection.")
-                return
-
-            index = int(choice)
-
-            if index < 1 or index > len(variants):
-                print("[!] Selection out of range.")
-                return
-
-            selected_variant = variants[index - 1]
-
-            try:
-                profile = MarkerProfile(selected_variant)
-
-            except (ValueError, TypeError):
-                profile = selected_variant
-
-            marker = generate_marker(profile)
-
-            print("\n========== GENERATED MARKER ==========")
-
-            print(f"Variant: {selected_variant}")
-            print(f"Marker: {marker}")
-
-            print("\n[*] This marker contains harmless text.")
-            print("[*] It is intended for reflection observation.")
-            print("[*] It does not execute JavaScript.")
-
-        except Exception as error:
-            print(f"\n[!] Marker generation error: {error}")
-
-
-    def display_payload_catalogue(self):
-        while True:
-            print(
-                "\n========== SELECT XSS-PG CATEGORY =========="
-            )
-
-            if not PAYLOAD_CATALOG:
-                print("[!] Catalogue is empty.")
-                return
-
-            entries = list(PAYLOAD_CATALOG.keys())
-
-            for index, entry_name in enumerate(
-                entries,
-                start=1,
-            ):
-                print(f"[{index}] {entry_name}")
-
-            print("\n[A] Select All")
-            print("[Q] Back")
-
-            print("=========================================")
-
-            choice = input(
-                "\nSelect an option: "
-            ).strip().lower()
-
-            if choice == "q":
-                return
-
-            elif choice == "a":
-                selected_entries = entries.copy()
-
-                print(
-                    f"\n[+] All {len(selected_entries)} "
-                    "categories selected."
-                )
-
-                result = self.display_selected_categories(
-                    selected_entries
-                )
-
-                if result == "main_menu":
-                    return
-
-            elif choice.isdigit():
-                index = int(choice)
-
-                if index < 1 or index > len(entries):
-                    print("[!] Selection out of range.")
-                    continue
-
-                selected_entry = entries[index - 1]
-
-                selected_entries = [selected_entry]
-
-                print(
-                    f"\n[+] Selected category: {selected_entry}"
-                )
-
-                result = self.display_selected_categories(
-                    selected_entries
-                )
-
-                if result == "main_menu":
-                    return
-
-            else:
-                print("[!] Invalid selection.")
-
-
-    def display_selected_categories(self, selected_entries):
         print("\n" + "=" * 55)
-        print("          SELECTED XSS-PG CATEGORY INFORMATION")
+        print("TESTING CONFIGURATION SAVED".center(55))
         print("=" * 55)
 
-        for entry_name in selected_entries:
-            metadata = get_payload_metadata(entry_name)
+        print(f"Target      : {self.target}")
+        print(f"Page path   : {page_path}")
+        print(f"Input       : {input_selector}")
 
-            print("\n")
+        if parts.query:
+            print("[+] Query string detected and preserved.")
 
-            print(f"Name      : {entry_name}")
+        if parts.fragment:
+            print("[+] Browser fragment detected and preserved.")
 
-            print(
-                f"Technique : "
-                f"{metadata.get('technique', 'N/A')}"
-            )
+        print("-" * 55)
 
-            print(
-                f"Context   : "
-                f"{metadata.get('context', 'N/A')}"
-            )
 
-            # Determine whether the entry has a payload value.
-            entry_type = (
-                "Payload Example"
-                if PAYLOAD_CATALOG[entry_name].get("value") is not None
-                else "Reference"
-            )
+    def assessment_menu(self):
+        """Allow the user to select an assessment scope."""
 
-            print(f"Type      : {entry_type}")
-
-            print("\nDescription:")
-
-            print(
-                metadata.get(
-                    "description",
-                    "No description available.",
-                )
-            )
-
-            print("\nPurpose:")
-
-            print(
-                metadata.get(
-                    "purpose",
-                    "No purpose information available.",
-                )
-            )
-
-        print("\n" + "=" * 55)
-
-        print("\n[1] Run Safe Demonstration")
-        print("[2] Run Automated Assessment")
-        print("[B] Back to Select XSS-PG Category")
-        print("[Q] Back to Main Menu")
+        information = get_generator_information()
 
         while True:
+            print("\n" + "=" * 55)
+            print("SELECT XSS-PG CATEGORY & RUN ASSESSMENT".center(55))
+            print("=" * 55)
+
+            print("[1] Variant Assessment (Assess one selected XSS variant)")
+            print("[2] Category Assessment (Assess all variants in one selected category)")
+            print("[3] Full Assessment (Assess all variants across all 9 categories)")
+            print("\n[B] Back to Main Menu")
+            print("-" * 55)
+
             choice = input(
                 "\nSelect an option: "
             ).strip().lower()
 
             if choice == "1":
+                result = self.browse_assessment_categories("single")
 
-                for entry_name in selected_entries:
-                    self.run_safe_demonstration(entry_name)
-
-                return
+                if result == "main_menu":
+                    return
 
             elif choice == "2":
+                result = self.browse_assessment_categories("category")
 
-                print("\nSelected categories:")
+                if result == "main_menu":
+                    return
 
-                for entry_name in selected_entries:
-                    print(f" - {entry_name}")
-
-                print(
-                    "\n[!] Category-specific assessment "
-                    "checks are not yet implemented for all entries."
-                )
-
-                print(
-                    "[!] The existing assessment engine currently "
-                    "runs harmless reflection marker tests."
-                )
-
-                confirm = input(
-                    "\nContinue with the existing marker assessment? "
-                    "(yes/no): "
-                ).strip().lower()
-
-                if confirm == "yes":
-                    self.run_assessment()
-
-                else:
-                    print("\n[*] Assessment not started.")
-
-                return "main_menu"
+            elif choice == "3":
+                self.run_full_assessment()
+                return
 
             elif choice == "b":
                 return
 
-            elif choice == "q":
-                # Return to the main menu without terminating XSS-PG
-                 return "main_menu"
+            else:
+                print("[!] Invalid option.")
+
+
+    def browse_assessment_categories(self, assessment_type):
+        """
+        Browse categories using Windows keyboard arrow keys.
+
+        LEFT ARROW  = Previous category
+        RIGHT ARROW = Next category
+        ENTER       = Confirm variant number
+        B           = Back
+        A           = Assess all variants (category assessment only)
+        """
+
+        import msvcrt
+
+        categories = get_categories()
+
+        if not categories:
+            print("[!] No categories available.")
+            return
+
+        current_index = 0
+
+        while True:
+            category = categories[current_index]
+
+            category_id = category.get("category_id")
+            category_name = category.get(
+                "category_name",
+                category.get("category", "Unknown Category"),
+            )
+
+            variants = get_variants(category_id)
+
+            if assessment_type == "single":
+                heading = "VARIANT ASSESSMENT"
+            else:
+                heading = "CATEGORY ASSESSMENT"
+
+            print("\n" + "=" * 55)
+            print(heading.center(55))
+            print("=" * 55)
+
+            print(
+                f"{category_id} - {category_name} "
+                f"(Category {current_index + 1} of {len(categories)})"
+            )
+
+            print()
+
+            for index, variant in enumerate(variants, start=1):
+                print(
+                    f"[{index}] "
+                    f"{variant.get('variant_id', 'N/A')} - "
+                    f"{variant.get('name', 'Unknown Variant')}"
+                )
+
+            print("\n[←] Previous Category")
+            print("[→] Next Category")
+
+            if assessment_type == "category":
+                print(f"[A] Assess All {len(variants)} Variants")
+
+            print("[B] Back to Select XSS-PG Category & Run Assessment")
+            print("-" * 55)
+
+            print("\nUse LEFT / RIGHT arrow keys to browse categories.")
+            print("Enter a variant number and press ENTER to select.")
+            print("Press B to go back.")
+
+            # Keyboard input
+            choice = ""
+
+            print("\nSelect an option: ", end="", flush=True)
+
+            while True:
+                key = msvcrt.getch()
+
+                # LEFT / RIGHT arrow keys
+                if key in (b"\x00", b"\xe0"):
+                    arrow = msvcrt.getch()
+
+                    if arrow == b"K":
+                        choice = "left"
+                        break
+
+                    elif arrow == b"M":
+                        choice = "right"
+                        break
+
+                # ENTER
+                elif key == b"\r":
+                    if choice:
+                        print()
+                        break
+
+                # BACKSPACE
+                elif key == b"\x08":
+                    if choice:
+                        choice = choice[:-1]
+                        print("\b \b", end="", flush=True)
+
+                else:
+                    character = key.decode(
+                        "utf-8",
+                        errors="ignore",
+                    ).lower()
+
+                    # Back to previous menu
+                    if character == "b":
+                        choice = "b"
+                        print("b")
+                        break
+
+                    # Assess all variants
+                    elif (
+                        character == "a"
+                        and assessment_type == "category"
+                    ):
+                        choice = "a"
+                        print("a")
+                        break
+
+                    # Variant number
+                    elif character.isdigit():
+                        choice += character
+                        print(character, end="", flush=True)
+
+            # Category navigation
+            if choice == "left":
+                current_index = (
+                    current_index - 1
+                ) % len(categories)
+
+            elif choice == "right":
+                current_index = (
+                    current_index + 1
+                ) % len(categories)
+
+            # Back to previous menu
+            elif choice == "b":
+                return
+
+            # Run category assessment
+            elif choice == "a" and assessment_type == "category":
+                self.run_category_assessment(
+                    category_id,
+                    category_name,
+                    variants,
+                )
+
+                return "main_menu"
+
+            # Select individual variant
+            elif choice.isdigit():
+                variant_index = int(choice) - 1
+
+                if 0 <= variant_index < len(variants):
+                    selected_variant = variants[variant_index]
+
+                    if assessment_type == "single":
+                        result = self.run_assessment(
+                            category_id,
+                            selected_variant,
+                        )
+
+                        if result == "main_menu":
+                            return "main_menu"
+
+                    else:
+                        print(
+                            "\n[!] Individual variant selection "
+                            "is only available in Variant Assessment."
+                        )
+
+                else:
+                    print("\n[!] Invalid variant number.")
 
             else:
-                print(
-                    "[!] Invalid option. Please select 1, 2, B or Q."
-                )
+                print("\n[!] Invalid selection.")
 
+    def run_category_assessment(
+        self,
+        category_id,
+        category_name,
+        variants,
+    ):
+        """Assess all variants in one selected category."""
 
-    def run_safe_demonstration(self, entry_name):
-        print("\n========== SAFE DEMONSTRATION ==========")
+        print("\n" + "=" * 55)
+        print("CATEGORY ASSESSMENT".center(55))
+        print("=" * 55)
 
-        try:
-            metadata = get_payload_metadata(entry_name)
-
-            print(f"\nCatalogue Entry: {entry_name}")
-
-            print(
-                f"Technique: {metadata.get('technique', 'N/A')}"
-            )
-
-            print(
-                f"Context: {metadata.get('context', 'N/A')}"
-            )
-
-            print("\nPurpose:")
-
-            print(
-                metadata.get(
-                    "purpose",
-                    "No purpose available.",
-                )
-            )
-
-            print("\nDemonstration:")
-            print("------------------------------------------")
-            print("[*] XSS-PG demonstration mode.")
-            print("[*] No payload is sent to the target.")
-            print("[*] No JavaScript is executed.")
-            print("[*] No browser input is submitted.")
-            print("------------------------------------------")
-
-            print(
-                "\n[*] This demonstration explains the selected"
-            )
-
-            print(
-                "[*] technique and its possible security impact."
-            )
-
-            print("\n[+] Demonstration completed.")
-
-        except Exception as error:
-            print(f"\n[!] Demonstration error: {error}")
-
-
-    def run_assessment(self):
         print(
-            "\n========== AUTOMATED XSS ASSESSMENT =========="
+            f"\nSelected Category : "
+            f"{category_id} - {category_name}"
         )
+        print(f"Total Variants    : {len(variants)}")
+
+        print("\nVariants Included:\n")
+
+        for index, variant in enumerate(variants, start=1):
+            print(
+                f"[{index}] {variant.get('variant_id')} - "
+                f"{variant.get('name')}"
+            )
+
+        print("\nAssessment Method:")
+        print("Safe Marker Observation")
+
+        confirmation = input(
+            "\nAssess all variants in this category? (yes/no): "
+        ).strip().lower()
+
+        if confirmation != "yes":
+            print("[!] Category assessment cancelled.")
+            return
+
+        self.run_multiple_assessments(
+            variants,
+            category_id=category_id,
+        )
+
+    def run_full_assessment(self):
+        """Assess all categories and their variants."""
+
+        categories = get_categories()
+
+        if not categories:
+            print("[!] No categories available.")
+            return
+
+        print("\n" + "=" * 55)
+        print("FULL ASSESSMENT".center(55))
+        print("=" * 55)
+
+        for category in categories:
+            category_id = category.get("category_id")
+            category_name = category.get(
+                "category_name",
+                category.get("category", "Unknown Category"),
+            )
+
+            variants = get_variants(category_id)
+            total_variants += len(variants)
+
+            print(
+                f"\n{category_id} - {category_name} "
+                f"({len(variants)} Variants)"
+            )
+
+            for variant in variants:
+                print(
+                    f"    {variant.get('variant_id')} - "
+                    f"{variant.get('name')}"
+                )
+
+        print(f"\nTotal Categories : {len(categories)}")
+        print(f"Total Variants   : {total_variants}")
+        print("\n--------------------------------------------------")
+
+        print("\nAssessment Method:")
+        print("Safe Marker Observation")
+
+        print("\nSecurity Notice:")
+        print("- Only approved harmless markers will be used.")
+        print("- No executable JavaScript will be submitted.")
+        print("- No JavaScript will be executed.")
+        print("- Results do not automatically confirm XSS.")
+
+        confirmation = input(
+            "\nStart Full Assessment? (yes/no): "
+        ).strip().lower()
+
+        if confirmation != "yes":
+            print("[!] Full assessment cancelled.")
+            return
+
+        all_test_cases = []
+
+        for category in categories:
+            category_id = category.get("category_id")
+            variants = get_variants(category_id)
+
+            for variant in variants:
+                all_test_cases.append(
+                    (category_id, variant)
+                )
+
+        self.run_multiple_assessments(
+            all_test_cases,
+            full_assessment=True,
+        )
+
+
+    def run_multiple_assessments(
+        self,
+        variants,
+        category_id=None,
+        full_assessment=False,
+    ):
+        """Run multiple variants through one manager call."""
+
+        print("\n" + "=" * 55)
+        print("AUTOMATED XSS ASSESSMENT".center(55))
+        print("=" * 55)
 
         if not self.target:
             print("[!] Please configure a target first.")
@@ -573,232 +680,581 @@ class XSSPGCLI:
             )
             return
 
-        print(f"\nTarget: {self.target}")
+        test_cases = []
 
+        for item in variants:
+
+            if full_assessment:
+                current_category_id, metadata = item
+            else:
+                current_category_id = category_id
+                metadata = item
+
+            variant_id = metadata.get("variant_id")
+            variant_name = metadata.get(
+                "name",
+                "Unknown Variant",
+            )
+            marker = metadata.get("safe_demo_marker")
+
+            if (
+                not isinstance(marker, str)
+                or marker not in ALLOWED_MARKERS
+            ):
+                print(
+                    f"[!] Skipping {variant_id}: "
+                    "marker is missing or not approved."
+                )
+                continue
+
+            test_cases.append({
+                "name": (
+                    f"[{current_category_id}]"
+                    f"[{variant_id}] {variant_name}"
+                ),
+                "value": marker,
+            })
+
+        if not test_cases:
+            print("[!] No valid assessment test cases found.")
+            return
+
+        print("\nAssessment Summary:")
+        print(f"Target          : {self.target}")
         print(
-            f"Testing Page: "
+            f"Testing Page    : "
             f"{self.testing_config['page_path']}"
         )
-
         print(
-            f"Input Selector: "
+            f"Input Selector  : "
             f"{self.testing_config['input_selector']}"
         )
+        print(f"Total Test Cases: {len(test_cases)}")
 
-        print("\nAssessment uses harmless text markers only.")
-        print("No executable payloads are submitted.")
+        print("\nAssessment Safety Notice:")
+        print("- Only authorised localhost targets are supported.")
+        print("- Only approved harmless text markers are used.")
+        print("- No executable JavaScript is submitted or executed.")
+        print("- Reflection alone does not confirm XSS.")
 
-        authorization = input(
-            "\nConfirm you are authorized to test "
-            "this target (yes/no): "
+        confirmation = input(
+            "\nDo you have permission to assess this target? (yes/no): "
         ).strip().lower()
 
-        if authorization != "yes":
-            print("\n[!] Authorization not confirmed.")
+        if confirmation != "yes":
+            print("[!] Assessment cancelled.")
+            return
+
+        run_confirmation = input(
+            f"Run all {len(test_cases)} assessment cases? (yes/no): "
+        ).strip().lower()
+
+        if run_confirmation != "yes":
             print("[!] Assessment cancelled.")
             return
 
         manager = None
 
         try:
-            print("\n[*] Initializing assessment manager...")
+            print("\n[+] Preparing assessment session...")
 
             manager = AssessmentManager(
                 target=self.target,
-                test_cases=self.test_cases,
+                test_cases=test_cases,
                 testing_config=self.testing_config,
             )
 
-            print("[+] Assessment manager initialized.")
+            configuration_success = manager.configure_assessment()
 
-            # Configure authentication and assessment mode once
-            configured = manager.configure_assessment()
-
-            if not configured:
+            if not configuration_success:
                 print(
-                    "\n[!] Assessment configuration cancelled."
+                    "[!] Assessment configuration was "
+                    "cancelled or failed."
                 )
                 return
 
-            # Run all test cases using one browser session
             print(
-                "\n========== STARTING ASSESSMENT =========="
+                f"\n[+] Starting assessment for "
+                f"{len(test_cases)} test cases..."
+            )
+
+            results = manager.run_assessments(test_cases)
+
+            self.results = results or []
+
+            # Display completion summary.
+            print("\n" + "=" * 60)
+            print("             ASSESSMENT COMPLETED")
+            print("=" * 60)
+
+            print(f"\nTarget               : {self.target}")
+            print(f"Test Cases Submitted : {len(test_cases)}")
+            print(f"Results Returned     : {len(self.results)}")
+
+            print("\n[+] Assessment process completed.")
+            print("[+] Check the saved assessment logs below.")
+
+            print(
+                "\n[!] These results represent safe marker observations, "
+                "not confirmed XSS vulnerabilities."
+            )
+
+            # Automatically display saved assessment logs
+            self.view_results()
+
+            input("\nPress Enter to return to Main Menu...")
+
+            return "main_menu"
+
+        except KeyboardInterrupt:
+            print("\n[!] Assessment interrupted by the user.")
+
+        except Exception as error:
+            print(f"\n[!] Assessment failed: {error}")
+
+        finally:
+            print("\nAssessment session ended.")
+
+
+    def display_category_variants(self, category_id):
+        """Display all variants belonging to one category."""
+
+        try:
+            variants = get_variants(category_id)
+
+            if not variants:
+                print("[!] No variants found for this category.")
+                return
+
+            while True:
+                print(f"\n========== {category_id} VARIANTS ==========")
+
+                for index, variant in enumerate(variants, start=1):
+                    print(
+                        f"[{index}] "
+                        f"{variant.get('variant_id', 'N/A')} - "
+                        f"{variant.get('name', 'Unknown Variant')}"
+                    )
+
+                print("[B] Back to Categories")
+                print("[Q] Back to Assessment Menu")
+                print("--------------------------------------------")
+
+                choice = input(
+                    "\nSelect a variant: "
+                ).strip().lower()
+
+                if choice == "b":
+                    return
+
+                if choice == "q":
+                    return "main_menu"
+
+                if not choice.isdigit():
+                    print("[!] Invalid selection.")
+                    continue
+
+                variant_index = int(choice) - 1
+
+                if not 0 <= variant_index < len(variants):
+                    print("[!] Invalid variant number.")
+                    continue
+
+                selected_variant = variants[variant_index]
+                variant_id = selected_variant.get("variant_id")
+
+                if not variant_id:
+                    print("[!] Variant ID is missing.")
+                    continue
+
+                result = self.display_selected_variant(
+                    category_id,
+                    variant_id,
+                )
+
+                if result == "main_menu":
+                    return "main_menu"
+
+        except Exception as error:
+            print(f"\n[!] Unable to display variants: {error}")
+
+
+    def display_selected_variant(self, category_id, variant_id):
+        """Display information and available actions for a variant."""
+
+        metadata = get_variant(category_id, variant_id)
+
+        if not metadata:
+            print("[!] Variant information not found.")
+            return
+
+        while True:
+            print("\n" + "=" * 55)
+            print("SELECTED XSS-PG VARIANT INFORMATION".center(55))
+            print("=" * 55)
+
+            print(f"Category ID      : {category_id}")
+            print(f"Variant ID       : {metadata.get('variant_id', 'N/A')}")
+            print(f"Name             : {metadata.get('name', 'N/A')}")
+            print(f"Technique        : {metadata.get('technique', 'N/A')}")
+            print(f"Context          : {metadata.get('context', 'N/A')}")
+            print(f"Type             : {metadata.get('type', 'N/A')}")
+
+            print("\nDescription:")
+            print(
+                metadata.get(
+                    "description",
+                    "No description available.",
+                )
+            )
+
+            print("\nPurpose:")
+            print(
+                metadata.get(
+                    "purpose",
+                    "No purpose information available.",
+                )
+            )
+
+            print("\nAssessment Method:")
+            print(
+                metadata.get(
+                    "assessment_method",
+                    "Manual review may be required.",
+                )
+            )
+
+            print("\nExecution Note:")
+            print(
+                metadata.get(
+                    "execution_note",
+                    "Educational reference only.",
+                )
+            )
+
+            print("\n" + "=" * 55)
+            print("VARIANT MENU".center(55))
+            print("=" * 55)
+            print("[1] Run Safe Demonstration")
+            print("[2] Run Automated Assessment")
+            print("[B] Back to Select Variant")
+            print("[Q] Back to Main Menu")
+            print("--------------------------------------------")
+
+            choice = input(
+                "\nSelect an option: "
+            ).strip().lower()
+
+            if choice == "1":
+                self.run_safe_demonstration(metadata)
+
+            elif choice == "2":
+                result = self.run_assessment(category_id, metadata)
+
+                if result == "main_menu":
+                    return "main_menu"
+
+            elif choice == "b":
+                return
+
+            elif choice == "q":
+                return "main_menu"
+
+            else:
+                print("[!] Invalid option.")
+
+
+    def run_safe_demonstration(self, metadata):
+        """Show a safe explanation of the selected technique."""
+
+        print("\n========== SAFE DEMONSTRATION ==========")
+
+        print(
+            f"Selected Variant : "
+            f"{metadata.get('variant_id', 'N/A')}"
+        )
+        print(
+            f"Technique        : "
+            f"{metadata.get('technique', 'N/A')}"
+        )
+        print(
+            f"Context          : "
+            f"{metadata.get('context', 'N/A')}"
+        )
+
+        print("\nDemonstration Information:")
+        print(
+            metadata.get(
+                "description",
+                "No description available.",
+            )
+        )
+
+        print("\nPurpose:")
+        print(
+            metadata.get(
+                "purpose",
+                "No purpose information available.",
+            )
+        )
+
+        marker = metadata.get("safe_demo_marker")
+
+        if marker:
+            print("\nHarmless Demonstration Marker:")
+            print(marker)
+        else:
+            print(
+                "\n[!] No harmless marker is configured "
+                "for this variant."
+            )
+
+        print("\n[+] Safe demonstration completed.")
+
+        print("\nSecurity Information:")
+        print("- No executable JavaScript was generated.")
+        print("- No browser input was submitted.")
+        print("- No JavaScript was executed.")
+        print("- No target data was accessed or extracted.")
+
+        print("=" * 55)
+
+
+    def run_assessment(self, category_id, metadata):
+        """Run an assessment for one selected variant."""
+
+        print("\n" + "=" * 55)
+        print(" SELECTED XSS-PG VARIANT INFORMATION".center(55))
+        print("=" * 55)
+
+        if not self.target:
+            print("[!] Please configure a target first.")
+            return
+
+        if not self.testing_config:
+            print(
+                "[!] Please configure the testing page "
+                "and input first."
+            )
+            return
+
+        variant_id = metadata.get("variant_id")
+        variant_name = metadata.get("name", "Unknown Variant")
+        marker = metadata.get("safe_demo_marker")
+
+        if not variant_id:
+            print("[!] Selected variant ID is missing.")
+            return
+
+        if (
+            not isinstance(marker, str)
+            or marker not in ALLOWED_MARKERS
+        ):
+            print(
+                "[-] This variant does not have an approved "
+                "harmless assessment marker."
+            )
+            print(
+                "[!] Check the safe_demo_marker value "
+                "in its category module and markers.py."
+            )
+            return
+
+        selected_test_case = {
+            "name": f"[{category_id}][{variant_id}] {variant_name}",
+            "value": marker,
+        }
+
+
+        category_name = metadata.get("category_name", category_id)
+        assessment_method = metadata.get(
+            "assessment_method",
+            "Manual review",
+        )
+
+        print("\n[ VARIANT INFORMATION ]")
+        print("-" * 55)
+        print(f"{'Category':<19}: {category_id}")
+        print(f"{'Variant':<19}: {variant_id}")
+        print(f"{'Variant Name':<19}: {variant_name}")
+        print(f"{'Assessment Method':<19}: {assessment_method}")
+        print(f"{'Testing Marker':<19}: {marker}")
+
+        print("\n[ TARGET CONFIGURATION ]")
+        print("-" * 55)
+        print(f"{'Target URL':<19}: {self.target}")
+        print(
+            f"{'Testing Page':<19}: "
+            f"{self.testing_config['page_path']}"
+        )
+        print(
+            f"{'Input Selector':<19}: "
+            f"{self.testing_config['input_selector']}"
+        )
+
+        print("\n[ ASSESSMENT SAFETY ]")
+        print("-" * 55)
+        print("- Only authorised localhost targets are supported.")
+        print("- Only the selected variant will be assessed.")
+        print("- Only approved harmless text markers are used.")
+        print("- Executable JavaScript is not submitted or executed.")
+        print("- Reflection alone does not confirm XSS.")
+
+        confirmation = input(
+            "\nDo you have permission to assess this target? (yes/no): "
+        ).strip().lower()
+
+        if confirmation != "yes":
+            print("[!] Assessment cancelled.")
+            return
+
+        run_confirmation = input(
+            f"Run assessment for {variant_id} only? (yes/no): "
+        ).strip().lower()
+
+        if run_confirmation != "yes":
+            print("[!] Assessment cancelled.")
+            return
+        
+        manager = None
+
+        try:
+            manager = AssessmentManager(
+                target=self.target,
+                test_cases=[selected_test_case],
+                testing_config=self.testing_config,
+            )
+
+            configuration_success = manager.configure_assessment()
+
+            if not configuration_success:
+                print(
+                    "[!] Assessment configuration was "
+                    "cancelled or failed."
+                )
+                return
+
+            print(
+                f"\n[+] Starting assessment for "
+                f"{category_id} / {variant_id}..."
             )
 
             results = manager.run_assessments(
-                self.test_cases
+                [selected_test_case]
             )
 
-            self.results = results
-
-            print(
-                "\n========== ASSESSMENT SUMMARY =========="
-            )
-
-            print(
-                f"Total test cases: {len(self.test_cases)}"
-            )
-
-            print(
-                f"Results returned: {len(results)}"
-            )
-
-            print("\n[+] Assessment process completed.")
-            print("[+] Results have been recorded.")
-
-            # Display assessment results immediately
-            self.view_results()
+            self.results = results or []
 
             print("\n" + "=" * 55)
+            print("             ASSESSMENT COMPLETED")
+            print("=" * 55)
 
-            input(
-                "\nPress Enter to return to Main Menu..."
+            print(f"\nTarget          : {self.target}")
+            print(f"Variant         : {variant_id}")
+            print(f"Results Returned: {len(self.results)}")
+
+            print("\n[+] Assessment process completed.")
+
+            print(
+                "\n[!] A reflected marker alone does not prove XSS."
             )
 
+            # Automatically display saved assessment logs
+            self.view_results()
+
+            input("\nPress Enter to return to Main Menu...")
+
+            return "main_menu"
+
         except KeyboardInterrupt:
-            print("\n[!] Assessment interrupted by user.")
+            print("\n[!] Assessment interrupted by the user.")
 
         except Exception as error:
-            print(f"\n[!] Assessment error: {error}")
+            print(f"\n[!] Assessment failed: {error}")
 
         finally:
-            # Clear credentials when the assessment ends
-            if manager is not None:
-                try:
-                    manager.clear_credentials()
-                except Exception:
-                    pass
+            print("\nAssessment session ended.")
 
 
     def view_results(self):
+        """Display previously saved assessment results."""
+
         print("\n========== ASSESSMENT RESULTS ==========")
 
         try:
             results = load_results()
 
             if not results:
-                print("\n[*] No assessment results available.")
+                print("[!] No assessment results found.")
                 return
 
-            valid_statuses = {
-                "Completed",
-                "Failed",
-                "Cancelled",
-            }
-
-            for index, result in enumerate(
-                results,
-                start=1,
-            ):
+            for index, result in enumerate(results, start=1):
                 print("\n" + "-" * 55)
-
                 print(f"Result {index}")
 
                 target = result.get("target", "N/A")
-                test_case = result.get("test_case", "N/A")
 
-                assessment_mode = result.get(
-                    "assessment_mode",
-                    "N/A",
-                )
-
-                status = result.get("status", "N/A")
-                details = result.get("details", "")
-
-                # Handle legacy result records
                 if isinstance(target, dict):
-                    legacy_test = target
-
-                    target = "Not recorded (legacy record)"
-
-                    test_case = legacy_test.get(
-                        "name",
-                        "Unknown legacy test",
-                    )
-
-                    if result.get("test_case") in valid_statuses:
-                        status = result.get("test_case")
-
-                        if not details:
-                            details = result.get("status", "")
+                    target = target.get("url", str(target))
 
                 print(f"Target          : {target}")
-                print(f"Test Case       : {test_case}")
-                print(f"Assessment Mode : {assessment_mode}")
-                print(f"Status          : {status}")
+                print(
+                    f"Test Case       : "
+                    f"{result.get('test_case', 'N/A')}"
+                )
+                print(
+                    f"Assessment Mode : "
+                    f"{result.get('assessment_mode', 'N/A')}"
+                )
+                print(
+                    f"Status          : "
+                    f"{result.get('status', 'N/A')}"
+                )
+                print(
+                    f"Details         : "
+                    f"{result.get('details', 'N/A')}"
+                )
+                print(
+                    f"Timestamp       : "
+                    f"{result.get('timestamp', 'N/A')}"
+                )
 
-                if details:
-                    print(f"Details         : {details}")
-
-                timestamp = result.get("timestamp")
-
-                if timestamp:
-                    print(f"Timestamp       : {timestamp}")
-
-            print("\n[+] Results displayed successfully.")
+            print("\n" + "=" * 55)
+            print(f"Total Results: {len(results)}")
 
         except FileNotFoundError:
-            print("\n[*] No result log file found.")
+            print("[!] No result log file found.")
 
         except Exception as error:
-            print(
-                f"\n[!] Error displaying results: {error}"
-            )
+            print(f"[!] Unable to load results: {error}")
 
 
     def generate_report(self):
-        print(
-            "\n========== GENERATE SECURITY REPORT =========="
-        )
+        """Generate the XSS-PG security assessment report."""
+
+        print("\n========== GENERATE SECURITY REPORT ==========")
 
         if not self.target:
-            print(
-                "[!] Configure a target before generating a report."
-            )
+            print("[!] Please configure a target first.")
             return
 
         try:
-            print(
-                f"\n[*] Generating report for: {self.target}"
-            )
+            report_path = generate_security_report(self.target)
 
-            report_path = generate_security_report(
-                self.target
-            )
+            print("\n[+] Security report generation completed.")
 
             if report_path:
-                print(
-                    "\n[+] Security report generated successfully."
-                )
-
-                print(
-                    f"[+] Report location: {report_path}"
-                )
-
-            else:
-                print(
-                    "\n[!] Report generation returned no file path."
-                )
+                print(f"Report: {report_path}")
 
         except Exception as error:
-            print(
-                f"\n[!] Report generation error: {error}"
-            )
+            print(f"\n[!] Report generation failed: {error}")
 
 
-# Program entry point
 def main():
-    try:
-        cli = XSSPGCLI()
-        cli.run()
+    """Launch XSS-PG."""
 
-    except KeyboardInterrupt:
-        print("\n\n[!] Program interrupted.")
-
-    except Exception as error:
-        print(
-            f"\n[!] Unexpected program error: {error}"
-        )
+    application = XSSPGCLI()
+    application.run()
 
 
 if __name__ == "__main__":
