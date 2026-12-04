@@ -1,32 +1,34 @@
 """
-browser_test.py - XSS-PG Local Browser Assessment
+browser_test.py - XSS-PG Browser Assessment Engine
 
-Provides configurable browser observation for authorized local
-web applications.
+Purpose:
+- Manage controlled browser-based XSS assessments.
+- Perform Reflection Analysis using approved harmless markers.
+- Perform Reflected XSS Proof-of-Concept testing using approved PoCs.
+- Support configurable testing pages and input selectors.
+- Handle authorized application login and browser sessions.
+- Configure and verify DVWA security settings when required.
+- Collect returned HTML for context assessment.
 
-Features:
-- Configurable target URL
-- Configurable testing page
-- Configurable input selector
-- Local target validation
-- Same-origin request protection
-- Automatic login using configured credentials
-- Reuse of one authenticated browser session
-- Harmless marker observation
-- Input Observation mode
-- Manual Reflection Review mode
-- Browser timeout handling
-- Automatic browser cleanup
-
-Automated submission of testing markers and JavaScript
-execution are not performed by this module.
+Security:
+- Only authorized localhost targets are supported.
+- Enforces same-origin navigation and request restrictions.
+- Uses approved harmless markers for Reflection Analysis.
+- Uses only predefined and approved PoC definitions.
+- Does not access external websites.
+- Does not perform data exfiltration.
+- Closes browser sessions and clears credential references.
 """
 
 from dataclasses import dataclass
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, unquote
 
 from .security import ScopeError, normalize_local_target
-from .markers import ALLOWED_PAYLOADS
+from .markers import ALLOWED_MARKERS
+from .poc_payloads import (
+    POC_DEFINITIONS,
+    get_variant_poc_definition,
+)
 
 
 @dataclass(frozen=True)
@@ -34,11 +36,12 @@ class BrowserTestResult:
     completed: bool
     message: str
     target: str
-    test_case: str = "Input Observation"
+    test_case: str = "Reflection Analysis"
+    reflection_detected: bool = None
+    javascript_executed: bool = None
 
 
 def validate_page_url(target: str, page_path: str) -> str:
-    """Build a page URL while keeping it on the configured origin."""
 
     base = normalize_local_target(target)
 
@@ -46,12 +49,26 @@ def validate_page_url(target: str, page_path: str) -> str:
         raise ScopeError("Page path cannot be empty.")
 
     page_path = page_path.strip()
+    parts = urlsplit(page_path)
 
-    if "://" in page_path:
-        raise ScopeError("Full URLs are not accepted as page paths.")
+    if (
+        parts.scheme
+        or parts.netloc
+        or not parts.path.startswith("/")
+        or parts.path.startswith("//")
+        or "\\" in page_path
+        or "\x00" in page_path
+        or any(ord(character) < 32 for character in page_path)
+    ):
+        raise ScopeError("Invalid testing page path.")
 
-    if "\\" in page_path:
-        raise ScopeError("Backslashes are not allowed in page paths.")
+    decoded_path = unquote(parts.path)
+
+    if any(
+        segment in {".", ".."}
+        for segment in decoded_path.split("/")
+    ):
+        raise ScopeError("Path traversal is not permitted.")
 
     page_url = urljoin(
         base.rstrip("/") + "/",
@@ -76,7 +93,6 @@ def validate_page_url(target: str, page_path: str) -> str:
 
 
 def _is_same_origin(request_url: str, target: str) -> bool:
-    """Check whether a request belongs to the configured origin."""
 
     try:
         request_parts = urlsplit(request_url)
@@ -94,24 +110,15 @@ def _is_same_origin(request_url: str, target: str) -> bool:
         return False
 
 
-# Markers validation
 def _is_safe_marker(marker: str) -> bool:
-    """
-    Accept only approved harmless markers from payloads.py.
-
-    This allows the four predefined markers, including the
-    special-character marker, without allowing arbitrary values.
-    """
 
     return (
         isinstance(marker, str)
-        and marker in ALLOWED_PAYLOADS
+        and marker in ALLOWED_MARKERS
     )
 
 
-# Login page detection
 def _find_visible_field(page, selectors):
-    """Find the first visible and enabled matching field."""
 
     for selector in selectors:
         fields = page.locator(selector)
@@ -126,7 +133,6 @@ def _find_visible_field(page, selectors):
 
 
 def _login_fields_still_visible(page) -> bool:
-    """Check whether a visible password field remains."""
 
     try:
         password_fields = page.locator(
@@ -142,18 +148,75 @@ def _login_fields_still_visible(page) -> bool:
     except Exception:
         return True
 
-# Operator input prompt
+
 def _operator_prompt(message: str):
-    """Safely request operator input from the terminal."""
 
     try:
         return input(message)
 
-    except EOFError:
+    except (EOFError, KeyboardInterrupt):
         return None
 
-    except KeyboardInterrupt:
-        return None
+
+def _validate_unique_visible_element(page, selector, description):
+
+    if not isinstance(selector, str) or not selector.strip():
+        raise ValueError(
+            f"{description} selector cannot be empty."
+        )
+
+    locator = page.locator(selector.strip())
+    count = locator.count()
+
+    if count != 1:
+        raise RuntimeError(
+            f"{description} selector matched {count} elements. "
+            "It must match exactly one element."
+        )
+
+    element = locator.first
+
+    if not element.is_visible():
+        raise RuntimeError(f"{description} is not visible.")
+
+    if not element.is_enabled():
+        raise RuntimeError(f"{description} is disabled.")
+
+    return element
+
+
+def _wait_for_unique_visible_element(
+    page,
+    selector,
+    description,
+    timeout_ms,
+):
+
+    if not isinstance(selector, str) or not selector.strip():
+        raise ValueError(
+            f"{description} selector cannot be empty."
+        )
+
+    locator = page.locator(selector.strip())
+
+    try:
+        locator.first.wait_for(
+            state="visible",
+            timeout=timeout_ms,
+        )
+
+    except Exception as exc:
+        raise RuntimeError(
+            f"{description} did not become visible. "
+            f"Selector: {selector}. "
+            f"Current page: {page.url}"
+        ) from exc
+
+    return _validate_unique_visible_element(
+        page,
+        selector,
+        description,
+    )
 
 
 def _automatic_login(
@@ -164,17 +227,9 @@ def _automatic_login(
     password: str,
     timeout_ms: int,
 ):
-    """
-    Enter the credentials configured in XSS-PG Setup.
-
-    Credentials are used only in memory.
-    The login form is submitted automatically.
-    """
 
     if not username or not password:
-        raise RuntimeError(
-            "Username or password is missing."
-        )
+        raise RuntimeError("Username or password is missing.")
 
     print("\n[*] Opening configured login page...")
 
@@ -184,13 +239,11 @@ def _automatic_login(
         timeout=timeout_ms,
     )
 
-    # Verify the login page belongs to the configured origin
     if not _is_same_origin(page.url, target):
         raise RuntimeError(
             "Login page redirected outside the configured local target."
         )
 
-    # Locate username field
     username_field = _find_visible_field(
         page,
         [
@@ -202,7 +255,6 @@ def _automatic_login(
         ],
     )
 
-    # Locate password field
     password_field = _find_visible_field(
         page,
         [
@@ -221,17 +273,11 @@ def _automatic_login(
 
     print("[+] Login fields identified.")
 
-    # Enter configured credentials
     username_field.fill(username)
     password_field.fill(password)
 
-    print("[+] Credentials entered automatically.")
+    login_path = urlsplit(page.url).path.rstrip("/") or "/"
 
-    login_path = (
-        urlsplit(page.url).path.rstrip("/") or "/"
-    )
-
-    # Find the login form submit button
     submit_button = _find_visible_field(
         page,
         [
@@ -245,15 +291,12 @@ def _automatic_login(
     if submit_button is None:
         raise RuntimeError(
             "Login submit button could not be identified. "
-            "Inspect the login page HTML and configure "
-            "the correct selector."
+            "Inspect the login page HTML."
         )
 
     print("[*] Submitting application login form...")
-
     submit_button.click()
 
-    # Wait until the password field disappears or the URL changes
     try:
         page.wait_for_function(
             """
@@ -275,19 +318,17 @@ def _automatic_login(
             timeout=timeout_ms,
         )
 
-    except Exception:
+    except Exception as exc:
         raise RuntimeError(
             "Login could not be verified. "
             "Check the configured credentials and login form."
-        )
+        ) from exc
 
-    # Correct same-origin verification
     if not _is_same_origin(page.url, target):
         raise RuntimeError(
             "Login navigation is outside the configured local target."
         )
 
-    # Check whether the login form is still visible
     if _login_fields_still_visible(page):
         raise RuntimeError(
             "Login could not be verified because the password "
@@ -295,30 +336,174 @@ def _automatic_login(
         )
 
     print("[+] Login state changed and no visible password field remains.")
-    print("[+] Login page check completed.")
     print(f"[+] Current browser page: {page.url}")
 
-    # Note:
-    # This is a basic login-state check, not definitive proof
-    # that the application accepted the credentials.
+
+def _configure_dvwa_security(
+    page,
+    context,
+    target: str,
+    security_settings: dict,
+    timeout_ms: int,
+):
+    """Configure and verify the DVWA security level."""
+
+    if not isinstance(security_settings, dict):
+        raise RuntimeError("DVWA security settings are missing.")
+
+    if not security_settings.get("supported"):
+        raise RuntimeError(
+            "DVWA security configuration is not enabled."
+        )
+
+    configuration_page = security_settings.get(
+        "configuration_page",
+        "/security.php",
+    )
+
+    selector = security_settings.get(
+        "selector",
+        "select[name='security']",
+    )
+
+    submit_selector = security_settings.get(
+        "submit_selector",
+        "input[name='seclev_submit']",
+    )
+
+    security_level = security_settings.get(
+        "default_level",
+        "low",
+    )
+
+    available_levels = security_settings.get(
+        "available_levels",
+        [],
+    )
+
+    if security_level not in available_levels:
+        raise RuntimeError(
+            "The requested DVWA security level is not supported."
+        )
+
+    security_url = validate_page_url(
+        target,
+        configuration_page,
+    )
+
+    if security_settings.get("requires_user_confirmation", True):
+        answer = _operator_prompt(
+            f"\nConfigure DVWA security level to "
+            f"'{security_level.upper()}'? (Y/N): "
+        )
+
+        if answer is None or answer.strip().lower() != "y":
+            raise RuntimeError(
+                "DVWA security configuration was cancelled. "
+                "Assessment will not continue."
+            )
+
+    print("\n========== DVWA SECURITY CONFIGURATION ==========")
+    print("[*] Opening DVWA security settings...")
+
+    page.goto(
+        security_url,
+        wait_until="domcontentloaded",
+        timeout=timeout_ms,
+    )
+
+    if not _is_same_origin(page.url, target):
+        raise RuntimeError(
+            "DVWA security page redirected outside the configured target."
+        )
+
+    if _login_fields_still_visible(page):
+        raise RuntimeError(
+            "DVWA authentication is required before changing security settings."
+        )
+
+    security_select = _wait_for_unique_visible_element(
+        page,
+        selector,
+        "DVWA security selector",
+        timeout_ms,
+    )
+
+    submit_button = _wait_for_unique_visible_element(
+        page,
+        submit_selector,
+        "DVWA security submit control",
+        timeout_ms,
+    )
+
+    print(
+        f"[*] Selecting DVWA security level: "
+        f"{security_level.upper()}"
+    )
+
+    security_select.select_option(security_level)
+
+    print("[*] Submitting DVWA security configuration...")
+
+    submit_button.click()
+
+    try:
+        page.wait_for_load_state(
+            "domcontentloaded",
+            timeout=timeout_ms,
+        )
+    except Exception:
+        pass
+
+    if not _is_same_origin(page.url, target):
+        raise RuntimeError(
+            "DVWA security configuration navigated outside the local target."
+        )
+
+    setting_name = security_settings.get(
+        "setting_name",
+        "security",
+    )
+
+    cookies = context.cookies(target)
+
+    actual_level = next(
+        (
+            cookie["value"]
+            for cookie in cookies
+            if cookie["name"] == setting_name
+        ),
+        None,
+    )
+
+    if actual_level != security_level:
+        raise RuntimeError(
+            "[SECURITY LEVEL NOT CONFIRMED] "
+            f"Expected '{security_level}', but received "
+            f"'{actual_level}'. Assessment cannot continue."
+        )
+
+    print(
+        f"[+] DVWA security level successfully confirmed: "
+        f"{actual_level.upper()}"
+    )
+
+    return actual_level
 
 
 class BrowserAssessmentSession:
-    """
-    Manage one browser session for multiple test cases.
-
-    The browser and authenticated context remain open until
-    the assessment manager finishes processing the test cases.
-    """
 
     def __init__(
         self,
         target: str,
+        test_cases=None,
+        testing_config=None,
+        security_settings=None,
         login_required: bool = False,
         login_path: str = "/login.php",
         username: str = None,
         password: str = None,
-        timeout_ms: int = 10000,
+        timeout_ms: int = 15000,
     ):
 
         self.target = normalize_local_target(target)
@@ -330,15 +515,19 @@ class BrowserAssessmentSession:
         self.password = password
 
         self.timeout_ms = timeout_ms
+        self.security_settings = security_settings
+
+        self.testing_config = testing_config or {}
+        self.test_cases = list(test_cases or [])
 
         self.playwright = None
         self.browser = None
         self.context = None
         self.page = None
 
-    # Start browser session
+        self._dvwa_security_configured = False
+
     def __enter__(self):
-        """Start Chromium and authenticate once if required."""
 
         try:
             from playwright.sync_api import sync_playwright
@@ -351,17 +540,13 @@ class BrowserAssessmentSession:
             ) from exc
 
         if self.login_required:
-
             if not self.username or not self.password:
-                raise RuntimeError(
-                    "Login credentials are missing."
-                )
+                raise RuntimeError("Login credentials are missing.")
 
             login_url = validate_page_url(
                 self.target,
                 self.login_path,
             )
-
         else:
             login_url = None
 
@@ -370,7 +555,6 @@ class BrowserAssessmentSession:
         self.playwright = sync_playwright().start()
 
         try:
-
             self.browser = self.playwright.chromium.launch(
                 headless=False,
                 args=["--no-proxy-server"],
@@ -380,33 +564,23 @@ class BrowserAssessmentSession:
                 service_workers="block",
             )
 
-            # Same-origin request protection
             def local_only(route):
 
                 request_url = route.request.url
 
                 if _is_same_origin(request_url, self.target):
                     route.continue_()
-
                 else:
                     route.abort()
 
-            self.context.route(
-                "**/*",
-                local_only,
-            )
+            self.context.route("**/*", local_only)
 
             self.page = self.context.new_page()
-
-            self.page.set_default_timeout(
-                self.timeout_ms
-            )
+            self.page.set_default_timeout(self.timeout_ms)
 
             print("[+] Chromium browser started.")
 
-            # Authenticate once
             if self.login_required:
-
                 _automatic_login(
                     page=self.page,
                     login_url=login_url,
@@ -419,220 +593,223 @@ class BrowserAssessmentSession:
             return self
 
         except Exception:
-
-            # Clean up resources if session startup fails
             self.__exit__(None, None, None)
             raise
 
+    def _configure_security_if_required(self):
 
-    def observe_marker(
+        if self._dvwa_security_configured:
+            return
+
+        if self.security_settings is None:
+            return
+
+        _configure_dvwa_security(
+            page=self.page,
+            context=self.context,
+            target=self.target,
+            security_settings=self.security_settings,
+            timeout_ms=self.timeout_ms,
+        )
+
+        self._dvwa_security_configured = True
+
+    def _open_testing_page(self, page_path):
+
+        page_url = validate_page_url(
+            self.target,
+            page_path,
+        )
+
+        self.page.goto(
+            page_url,
+            wait_until="domcontentloaded",
+            timeout=self.timeout_ms,
+        )
+
+        if not _is_same_origin(self.page.url, self.target):
+            raise ScopeError(
+                "Testing page redirected outside the configured local target."
+            )
+
+        print(f"[*] Current testing page: {self.page.url}")
+
+    def _prepare_marker(self, page_path, input_selector, marker):
+
+        if not _is_safe_marker(marker):
+            raise ValueError(
+                "Only approved harmless markers are permitted."
+            )
+
+        if (
+            not isinstance(input_selector, str)
+            or not input_selector.strip()
+        ):
+            raise ValueError("Input selector cannot be empty.")
+
+        self._open_testing_page(page_path)
+
+        print("[*] Waiting for the configured input...")
+
+        field = self.page.locator(input_selector.strip())
+
+        try:
+            field.first.wait_for(
+                state="visible",
+                timeout=max(self.timeout_ms, 20000),
+            )
+
+        except Exception as exc:
+            raise RuntimeError(
+                "The configured input did not become visible. "
+                f"Selector: {input_selector}. "
+                f"Current page: {self.page.url}. "
+                "Check the page, authentication state and selector."
+            ) from exc
+
+        field = _validate_unique_visible_element(
+            self.page,
+            input_selector,
+            "Input field",
+        )
+
+        field.fill(marker)
+
+        print("[+] Configured input was located.")
+        print("[+] Harmless marker placed in the input.")
+
+    def analyze_reflection(
         self,
         page_path: str,
         input_selector: str,
+        submit_selector: str,
         marker: str,
-        manual_review: bool = False,
     ) -> BrowserTestResult:
-        """
-        Observe one harmless marker using the existing session.
 
-        Input Observation:
-            Place a harmless marker without submitting the form.
-
-        Manual Reflection Review:
-            Allow the operator to manually interact with the
-            application and record the observation.
-        """
-
-        assessment_mode = (
-            "Manual Reflection Review"
-            if manual_review
-            else "Input Observation"
-        )
+        assessment_mode = "Reflection Analysis"
 
         try:
-
-            # Validate page URL
-            page_url = validate_page_url(
-                self.target,
-                page_path,
-            )
-
-            # Validate marker
-            if not _is_safe_marker(marker):
-                raise ValueError(
-                    "Only approved harmless markers from "
-                    "payloads.py are permitted."
-                )
-
-            # Validate selector
             if (
-                not isinstance(input_selector, str)
-                or not input_selector.strip()
+                not isinstance(submit_selector, str)
+                or not submit_selector.strip()
             ):
                 raise ValueError(
-                    "Input selector cannot be empty."
+                    "A Submit CSS Selector is required for Reflection Analysis."
                 )
 
-            print("\n[*] Opening configured testing page...")
-
-            self.page.goto(
-                page_url,
-                wait_until="domcontentloaded",
-                timeout=self.timeout_ms,
+            self._prepare_marker(
+                page_path,
+                input_selector,
+                marker,
             )
 
-            # Verify that navigation stayed within scope
-            if not _is_same_origin(self.page.url, self.target):
-                raise ScopeError(
-                    "Testing page redirected outside the configured local target."
-                )
+            submit_button = _validate_unique_visible_element(
+                self.page,
+                submit_selector,
+                "Submit control",
+            )
 
-            print(f"[*] Current testing page: {self.page.url}")
-            print("[*] Waiting for the lesson input to load...")
+            print("\n========== REFLECTION ANALYSIS ==========")
+            print("[+] Harmless marker is ready.")
+            print("[+] Configured Submit control was identified.")
+            print("[!] This method will submit the configured form.")
+            print("[!] No JavaScript execution test is performed.")
 
-            field = self.page.locator(input_selector.strip())
+            print("\n[*] Submitting the configured testing form...")
+            submit_button.click()
 
             try:
-                field.first.wait_for(
-                    state="visible",
-                    timeout=max(self.timeout_ms, 20000),
+                self.page.wait_for_load_state(
+                    "domcontentloaded",
+                    timeout=self.timeout_ms,
+                )
+            except Exception:
+                pass
+
+            if not _is_same_origin(self.page.url, self.target):
+                raise ScopeError(
+                    "Form submission navigated outside the configured local target."
                 )
 
-            except Exception as exc:
-                raise RuntimeError(
-                    "The configured input did not become visible. "
-                    f"Selector: {input_selector}. "
-                    f"Current page: {self.page.url}. "
-                    "Check the lesson URL, authentication state, "
-                    "and input selector."
-                ) from exc
-
-            # Confirm that exactly one matching input exists
-            field_count = field.count()
-
-            if field_count != 1:
-                raise RuntimeError(
-                    f"Input selector matched {field_count} elements. "
-                    "It must match exactly one element."
-                )
-
-            if not field.is_visible():
-                raise RuntimeError(
-                    "Selected input is not visible."
-                )
-
-            if not field.is_enabled():
-                raise RuntimeError(
-                    "Selected input is disabled."
-                )
-
-            # Place harmless marker
-            field.fill(marker)
-
-            print("[+] Configured input was located.")
-            print("[+] Harmless marker placed in the input.")
-
-            # Input Observation mode
-            if not manual_review:
-
-                return BrowserTestResult(
-                    True,
-                    "[OBSERVATION COMPLETED] The configured "
-                    "input was located and a harmless marker "
-                    "was placed. The testing form was not submitted.",
-                    self.target,
-                    "Input Observation",
-                )
-
-            # Manual Reflection Review mode
-            print(
-                "\n========== MANUAL REFLECTION REVIEW =========="
-            )
-
-            print("[!] The Chromium browser will remain open.")
-            print("[!] Inspect the testing page.")
-            print("[!] You may interact with the application manually.")
-            print("[!] XSS-PG will not submit the testing form.")
+            print("[+] Form submission completed.")
+            print(f"[+] Resulting page: {self.page.url}")
 
             answer = _operator_prompt(
-                "\nAfter completing your manual interaction "
-                "and inspecting the resulting page, press ENTER "
-                "to record your observation: "
+                "\nDoes the harmless marker appear in the resulting "
+                "page content?\n"
+                "(yes/no/undefined): "
             )
 
             if answer is None:
                 return BrowserTestResult(
                     False,
-                    "[REVIEW CANCELLED] Terminal input was unavailable.",
+                    "[ASSESSMENT CANCELLED] The form was submitted, "
+                    "but no reflection observation was recorded.",
                     self.target,
                     assessment_mode,
                 )
 
-            print("\nSelect the result of your manual inspection:")
+            answer = answer.strip().lower()
 
-            print("[1] Marker observed in the resulting page content")
-            print("[2] Marker not observed in the resulting page content")
-            print("[3] Unable to determine")
-
-            observation = _operator_prompt(
-                "Enter your choice (1/2/3): "
-            )
-
-            if observation is None:
-                return BrowserTestResult(
-                    False,
-                    "[REVIEW CANCELLED] No observation was recorded.",
-                    self.target,
-                    assessment_mode,
-                )
-
-            observation = observation.strip()
-
-            if observation == "1":
-
+            if answer == "y":
                 return BrowserTestResult(
                     True,
-                    "[MARKER OBSERVED] The operator reported "
-                    "that the harmless marker appeared in the "
-                    "resulting page content. This observation "
-                    "does not confirm JavaScript execution or XSS.",
+                    "[MARKER REFLECTED] The operator reported that "
+                    "the harmless marker appeared in the resulting "
+                    "page content. This does not confirm JavaScript "
+                    "execution or XSS.",
                     self.target,
                     assessment_mode,
+                    reflection_detected=True,
+                    javascript_executed=False,
                 )
+            
+            answer = answer.strip().lower()
 
-            if observation == "2":
-
+            if answer in ("yes", "y"):
                 return BrowserTestResult(
                     True,
-                    "[MARKER NOT OBSERVED] The operator reported "
+                    "[MARKER REFLECTED] The operator reported that "
+                    "the harmless marker appeared in the resulting "
+                    "page content. This does not confirm JavaScript "
+                    "execution or XSS.",
+                    self.target,
+                    assessment_mode,
+                    reflection_detected=True,
+                    javascript_executed=False,
+                )
+
+            if answer in ("no", "n"):
+                return BrowserTestResult(
+                    True,
+                    "[MARKER NOT REFLECTED] The operator reported "
                     "that the harmless marker did not appear in "
-                    "the resulting page content. This does not "
-                    "prove that the application is secure.",
+                    "the resulting page content.",
                     self.target,
                     assessment_mode,
+                    reflection_detected=False,
+                    javascript_executed=False,
                 )
 
-            if observation == "3":
-
+            if answer in ("undefined", "u"):
                 return BrowserTestResult(
                     True,
-                    "[INCONCLUSIVE] The operator could not "
-                    "determine whether the marker appeared. "
-                    "No XSS conclusion can be made.",
+                    "[INCONCLUSIVE] The operator could not determine "
+                    "whether the harmless marker appeared in the "
+                    "resulting page content.",
                     self.target,
                     assessment_mode,
                 )
 
             return BrowserTestResult(
                 False,
-                "[INVALID SELECTION] No valid observation "
-                "was recorded.",
+                "[INVALID SELECTION] The form was submitted, "
+                "but no valid reflection observation was recorded.",
                 self.target,
                 assessment_mode,
             )
 
         except Exception as exc:
-
             return BrowserTestResult(
                 False,
                 f"[BROWSER ERROR] {type(exc).__name__}: {exc}",
@@ -640,13 +817,307 @@ class BrowserAssessmentSession:
                 assessment_mode,
             )
 
+    def analyze_poc(
+        self,
+        page_path: str,
+        input_selector: str,
+        submit_selector: str,
+        variant_id: str,
+    ) -> BrowserTestResult:
+
+        assessment_mode = "Reflected XSS Proof-of-Concept"
+
+        try:
+            if (
+                not isinstance(submit_selector, str)
+                or not submit_selector.strip()
+            ):
+                raise ValueError(
+                    "A Submit CSS Selector is required for PoC assessment."
+                )
+
+            if (
+                not isinstance(variant_id, str)
+                or not variant_id.strip()
+            ):
+                raise ValueError("A valid variant ID is required.")
+
+            variant_id = variant_id.strip().upper()
+
+            variant_mapping = get_variant_poc_definition(variant_id)
+
+            if not isinstance(variant_mapping, dict):
+                raise ValueError(
+                    f"No PoC mapping exists for {variant_id}."
+                )
+
+            poc_definition = variant_mapping.get("poc")
+
+            if not isinstance(poc_definition, dict):
+                raise ValueError(
+                    f"No controlled PoC is assigned to {variant_id}."
+                )
+
+            approved_poc = None
+
+            for poc in POC_DEFINITIONS.values():
+                if poc == poc_definition:
+                    approved_poc = poc
+                    break
+
+            if approved_poc is None:
+                raise ValueError(
+                    "The selected variant references a PoC "
+                    "that is not in the approved definitions catalogue."
+                )
+
+            payload = approved_poc.get("value")
+            expected_alert = approved_poc.get("expected_alert")
+
+            if not isinstance(payload, str) or not payload:
+                raise ValueError("The approved PoC payload is invalid.")
+
+            if not isinstance(expected_alert, str) or not expected_alert:
+                raise ValueError("The expected alert message is invalid.")
+
+            if (
+                not isinstance(input_selector, str)
+                or not input_selector.strip()
+            ):
+                raise ValueError("Input selector cannot be empty.")
+
+            print("\n========== REFLECTED XSS PoC ==========")
+            print(f"[+] Selected variant: {variant_id}")
+            print(
+                f"[+] Approved PoC: "
+                f"{approved_poc.get('poc_id', 'Unknown')} - "
+                f"{approved_poc.get('name', 'Controlled PoC')}"
+            )
+
+            self._configure_security_if_required()
+
+            self._open_testing_page(page_path)
+
+            input_field = _wait_for_unique_visible_element(
+                self.page,
+                input_selector,
+                "Input field",
+                max(self.timeout_ms, 20000),
+            )
+
+            submit_button = _wait_for_unique_visible_element(
+                self.page,
+                submit_selector,
+                "Submit control",
+                max(self.timeout_ms, 20000),
+            )
+
+            input_field.fill(payload)
+
+            print("\n[DEBUG] Input verification")
+            print(f"[DEBUG] Input value: {input_field.input_value()}")
+            print(f"[DEBUG] Input name: {input_field.get_attribute('name')}")
+            print(f"[DEBUG] Input type: {input_field.get_attribute('type')}")
+
+            form = input_field.locator("xpath=ancestor::form[1]")
+
+            print(f"[DEBUG] Form count: {form.count()}")
+
+            if form.count() == 1:
+                print(f"[DEBUG] Form method: {form.get_attribute('method')}")
+                print(f"[DEBUG] Form action: {form.get_attribute('action')}")
+
+            print("[+] Approved PoC placed in the configured input.")
+            print("[+] Submit control identified.")
+            print("[!] Submitting the configured form.")
+
+            detected_dialogs = []
+
+            def handle_dialog(dialog):
+
+                print("\n[DEBUG] Browser dialog detected.")
+                print(f"[DEBUG] Dialog type: {dialog.type}")
+                print(f"[DEBUG] Dialog message: {dialog.message}")
+
+                detected_dialogs.append({
+                    "type": dialog.type,
+                    "message": dialog.message,
+                })
+
+                if dialog.type == "alert":
+                    dialog.accept()
+                else:
+                    dialog.dismiss()
+
+                print("[DEBUG] Dialog handled.")
+
+            self.page.on("dialog", handle_dialog)
+
+            try:
+                print(f"[DEBUG] Page before submission: {self.page.url}")
+
+                submit_button.click()
+
+                print(f"[DEBUG] Page after click: {self.page.url}")
+                print(f"[DEBUG] Dialogs captured: {len(detected_dialogs)}")
+
+                try:
+                    self.page.wait_for_load_state(
+                        "domcontentloaded",
+                        timeout=self.timeout_ms,
+                    )
+                except Exception as exc:
+                    print(f"[DEBUG] Navigation wait: {exc}")
+
+                print(f"[DEBUG] Final page URL: {self.page.url}")
+                print(f"[DEBUG] Final dialog count: {len(detected_dialogs)}")
+
+                if not _is_same_origin(self.page.url, self.target):
+                    raise ScopeError(
+                        "Form submission navigated outside the configured local target."
+                    )
+
+                self.page.wait_for_timeout(3000)
+
+            finally:
+                self.page.remove_listener("dialog", handle_dialog)
+
+            javascript_executed = any(
+                dialog["type"] == "alert"
+                and dialog["message"] == expected_alert
+                for dialog in detected_dialogs
+            )
+
+            unexpected_alerts = [
+                dialog
+                for dialog in detected_dialogs
+                if (
+                    dialog["type"] == "alert"
+                    and dialog["message"] != expected_alert
+                )
+            ]
+
+            try:
+                resulting_html = self.page.content()
+                resulting_text = self.page.locator("body").inner_text(
+                    timeout=3000
+                )
+
+                reflection_detected = (
+                    payload in resulting_html
+                    or payload in resulting_text
+                )
+
+            except Exception:
+                reflection_detected = False
+
+            print("\n--- PoC Assessment Observations ---")
+            print(
+                "[+] Expected JavaScript alert detected: "
+                f"{'YES' if javascript_executed else 'NO'}"
+            )
+            print(
+                "[+] Input payload reflected: "
+                f"{'YES' if reflection_detected else 'NO'}"
+            )
+            print(
+                "[+] Unexpected alert dialogs detected: "
+                f"{len(unexpected_alerts)}"
+            )
+
+            if javascript_executed and reflection_detected:
+                message = (
+                    "[JAVASCRIPT EXECUTED] The expected browser alert "
+                    "was detected. "
+                    "[INPUT REFLECTED] The PoC payload was also found "
+                    "in the resulting page content. "
+                    "This confirms execution for this tested input "
+                    "and context only."
+                )
+
+            elif javascript_executed:
+                message = (
+                    "[JAVASCRIPT EXECUTED] The expected browser alert "
+                    "was detected. "
+                    "[INPUT NOT DETECTED IN RESULT] The payload was "
+                    "not found by the resulting-page reflection check. "
+                    "Execution was observed, but reflection was not confirmed."
+                )
+
+            elif reflection_detected:
+                message = (
+                    "[REFLECTED BUT NOT EXECUTED] The PoC payload "
+                    "was found in the resulting page content, but "
+                    "the expected browser alert was not detected. "
+                    "Reflection alone does not confirm XSS."
+                )
+
+            else:
+                message = (
+                    "[EXECUTION NOT OBSERVED] The expected browser "
+                    "alert was not detected. "
+                    "[INPUT NOT DETECTED IN RESULT] The payload was "
+                    "not found by the resulting-page reflection check. "
+                    "This result does not prove that the application is secure."
+                )
+
+            if unexpected_alerts:
+                message += (
+                    f" [UNEXPECTED ALERTS] "
+                    f"{len(unexpected_alerts)} other alert dialog(s) "
+                    "were detected."
+                )
+
+            return BrowserTestResult(
+                True,
+                message,
+                self.target,
+                assessment_mode,
+                reflection_detected=reflection_detected,
+                javascript_executed=javascript_executed,
+            )
+
+        except Exception as exc:
+            return BrowserTestResult(
+                False,
+                f"[BROWSER ERROR] {type(exc).__name__}: {exc}",
+                self.target,
+                assessment_mode,
+            )
+
+    def collect_context_html(self, page_path: str) -> str:
+
+        print("\n========== CONTEXT HTML COLLECTION ==========")
+
+        self._open_testing_page(page_path)
+
+        print("[*] Collecting current page HTML...")
+
+        html_source = self.page.content()
+
+        if not isinstance(html_source, str) or not html_source.strip():
+            raise RuntimeError(
+                "The testing page returned empty HTML content."
+            )
+
+        max_html_size = 2 * 1024 * 1024
+
+        if len(html_source.encode("utf-8")) > max_html_size:
+            raise RuntimeError(
+                "The returned HTML exceeds the 2 MB assessment limit."
+            )
+
+        print("[+] HTML collection completed.")
+        print(f"[+] HTML characters collected: {len(html_source)}")
+
+        return html_source
+
     def __exit__(
         self,
         exc_type,
         exc_value,
         traceback,
     ):
-        """Close browser resources and clear credential references."""
 
         if self.context is not None:
             try:
@@ -673,7 +1144,6 @@ class BrowserAssessmentSession:
             self.playwright = None
 
         self.page = None
-
         self.username = None
         self.password = None
 

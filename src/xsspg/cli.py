@@ -15,9 +15,10 @@ Provides:
 - Security report generation
 
 Security:
-- Only authorised localhost targets are supported.
-- Automated assessments use harmless text markers.
-- Executable JavaScript is not submitted or executed.
+- Only authorized localhost targets are supported.
+- Reflection Analysis uses approved harmless text markers.
+- Reflected XSS Proof-of-Concept uses predefined controlled browser alerts.
+- Manual Context Verification provides guidance without browser interaction.
 - Reflection alone does not confirm XSS.
 """
 
@@ -34,6 +35,7 @@ from .report_manager import generate_security_report
 from .assessment_manager import AssessmentManager
 from .results_log import load_results
 from .markers import ALLOWED_MARKERS
+from .target.target_manager import TargetManager
 
 
 class XSSPGCLI:
@@ -42,6 +44,8 @@ class XSSPGCLI:
     def __init__(self):
         self.target = None
         self.testing_config = None
+        self.target_profile = None
+        self.target_manager = TargetManager()
         self.results = []
 
         self.test_cases = [
@@ -63,6 +67,45 @@ class XSSPGCLI:
             },
         ]
 
+    
+    def build_assessment_case(self, category_id, category_name, metadata):
+        """Build a complete assessment record for an educational variant."""
+
+        variant_id = metadata.get("variant_id")
+        variant_name = metadata.get("name", "Unknown Variant")
+        marker = metadata.get("safe_demo_marker")
+
+        if not variant_id:
+            print("[!] Educational variant ID is missing.")
+            return None
+
+        if not isinstance(marker, str) or marker not in ALLOWED_MARKERS:
+            print(f"[!] No approved marker configured for {variant_id}.")
+            return None
+
+        return {
+            "name": f"[{category_id}][{variant_id}] {variant_name}",
+            "value": marker,
+
+            # Educational variant identity
+            "category_id": category_id,
+            "category_name": category_name,
+            "variant_id": variant_id,
+            "variant_name": variant_name,
+
+            # Educational metadata
+            "technique": metadata.get("technique"),
+            "context": metadata.get("context"),
+            "type": metadata.get("type"),
+            "description": metadata.get("description"),
+            "purpose": metadata.get("purpose"),
+            "assessment_method": metadata.get("assessment_method"),
+            "execution_note": metadata.get("execution_note"),
+
+            # Safe marker for Reflection Analysis
+            "safe_demo_marker": marker,
+        }
+
 
     def display_banner(self):
         print("\n" + "=" * 55)
@@ -71,7 +114,9 @@ class XSSPGCLI:
         print("=" * 55)
         print("[!] Authorized testing only.")
         print("[!] Localhost targets only.")
-        print("[!] Automated assessments use harmless text markers.")
+        print("[!] Reflection Analysis uses harmless text markers.")
+        print("[!] Approved PoCs may execute controlled browser alerts.")
+        print("[!] Manual Context Verification does not interact with the browser.")
         print()
 
     def display_menu(self):
@@ -127,10 +172,39 @@ class XSSPGCLI:
                 print("\n[!] Invalid option. Please try again.")
 
 
+        
     def configure_target(self):
+        """Configure DVWA, WebGoat or a custom localhost application."""
+
+        self.target_manager.display_target_options()
+
+        choice = input(
+            "\nSelect target type: "
+        ).strip().lower()
+
+        if choice == "b":
+            return
+
+        if choice == "1":
+            target_type = "dvwa"
+            heading = "CONFIGURE DVWA TARGET"
+
+        elif choice == "2":
+            target_type = "webgoat"
+            heading = "CONFIGURE WEBGOAT TARGET"
+
+        elif choice == "3":
+            target_type = "custom"
+            heading = "CONFIGURE CUSTOM TARGET"
+
+        else:
+            print("\n[!] Invalid target type selection.")
+            return
+
         print("\n" + "=" * 55)
-        print("CONFIGURE TARGET".center(55))
+        print(heading.center(55))
         print("=" * 55)
+
         print("[!] XSS-PG only supports authorized localhost testing.")
         print("[!] Examples:")
         print("    http://127.0.0.1:<port>")
@@ -190,28 +264,87 @@ class XSSPGCLI:
                 print("[!] Invalid target port.")
                 return
 
-            self.target = target_url.rstrip("/")
-            self.testing_config = None
+            normalized_url = target_url.rstrip("/")
+
+            profile = self.target_manager.create_target(
+                target_type=target_type,
+                target_url=normalized_url,
+            )
+
+            self.target_profile = profile
+            self.target = profile.target_url
+
+            # Load default testing configuration for supported profiles
+            if target_type in ("dvwa", "webgoat"):
+                self.testing_config = {
+                    "page_path": profile.testing_page,
+                    "input_selector": profile.input_selector,
+                    "submit_selector": profile.submit_selector,
+                }
+            else:
+                self.testing_config = None
 
             print("\n[+] Target configured successfully.")
-            print(f"Target: {self.target}")
+            print(f"Target Type : {profile.name}")
+            print(f"Target URL  : {self.target}")
             print("[+] Localhost restriction passed.")
 
-        except ValueError:
-            print("[!] Invalid target URL or port.")
+            if target_type == "webgoat":
+                print("[+] WebGoat default testing configuration loaded.")
+                print("[!] Configure your own lesson URL in Option [2].")
 
+            elif target_type == "dvwa":
+                print("[+] DVWA testing configuration loaded.")
 
+            else:
+                print("[!] Configure the testing page and input selectors.")
+
+        except ValueError as error:
+            print(f"[!] Invalid target URL or port: {error}")
+
+        except Exception as error:
+            print(f"[!] Target configuration failed: {error}")
+
+        
     def configure_testing_page(self):
         """Configure the relative testing page and input selector."""
 
+        if not self.target:
+            print("\n[!] Please configure a target first.")
+            print("-" * 55)
+            return
+
+        # Load the existing DVWA configuration
+        if (
+            self.target_profile
+            and self.target_profile.name == "DVWA"
+        ):
+            profile = self.target_profile
+
+            self.testing_config = {
+                "page_path": profile.testing_page,
+                "input_selector": profile.input_selector,
+                "submit_selector": profile.submit_selector,
+            }
+
+            print("\n" + "=" * 55)
+            print("DVWA TESTING CONFIGURATION".center(55))
+            print("=" * 55)
+
+            print("\n[+] DVWA testing configuration already loaded.")
+            print()
+            print(f"Target URL      : {self.target}")
+            print(f"Testing page    : {profile.testing_page}")
+            print(f"Input selector  : {profile.input_selector}")
+            print(f"Submit selector : {profile.submit_selector}")
+
+            print("\n[+] Configuration ready.")
+            return
+
+        # Custom application configuration
         print("\n" + "=" * 55)
         print("CONFIGURE TESTING PAGE & INPUT".center(55))
         print("=" * 55)
-
-        if not self.target:
-            print("[!] Please configure a target first.")
-            print("-" * 55)
-            return
 
         print("[!] Testing page path IMPORTANT RULES:")
         print("    - Use a relative page path only.")
@@ -271,25 +404,26 @@ class XSSPGCLI:
         print("\n" + "-" * 55)
         print("\n[+] Testing page path accepted.")
 
-        print("\n[!] How to identify an input CSS selector:")
+        print("\n" + "-" * 55)
+        print("             CONFIGURE INPUT")
+        print("-" * 55)
+
+        print("[!] How to identify the input field:")
         print("    1. Open the testing page and press F12.")
         print("    2. Select the 'Elements' tab.")
         print("    3. Click the element selection tool.")
-        print("    4. Click the input field to be tested.")
+        print("    4. Click the input field or Submit button.")
         print("    5. Identify its unique ID or name attribute.")
 
-        print("\n[!] input CSS selector IMPORTANT RULES:")
-        print("    - Prefer unique ID selectors (e.g. #username).")
-        print("    - Use name selectors if no ID is available.")
-        print("    - Avoid selectors matching multiple elements.")
+        print("\n[1] Input CSS Selector (Required)")
+        print("    - Identifies the field where the testing marker is entered.")
+        print("    - Prefer a unique ID or name selector.")
         print("    - Do not select Submit buttons.")
 
-        print("\n[!] Examples:")
+        print("\n    Examples:")
         print("    input[name='name']")
         print("    input[type='text']")
         print("    textarea[name='comment']")
-
-        print("-" * 55)
 
         input_selector = input(
             "\nEnter input CSS selector: "
@@ -299,9 +433,30 @@ class XSSPGCLI:
             print("[!] Input selector cannot be empty.")
             return
 
+        print("\n" + "-" * 55)
+
+        print("\n[!] Why are two selectors needed?")
+        print("    - Input Selector: Finds where the testing marker is entered.")
+        print("    - Submit Selector: Identifies the button used to submit the form.")
+
+        print("\n[2] Submit CSS Selector (Optional)")
+        print("    - Identifies the form's Submit button.")
+        print("    - Use a unique ID or name selector.")
+        print("    - Leave blank if submission is not required.")
+
+        print("\n  Examples:")
+        print("    input[name='submitMessage']")
+        print("    button[type='submit']")
+        print("    #submitButton")
+
+        submit_selector = input(
+            "\nEnter submit CSS selector (optional): "
+        ).strip()
+
         self.testing_config = {
             "page_path": page_path,
             "input_selector": input_selector,
+            "submit_selector": submit_selector or None,
         }
 
         print("\n" + "=" * 55)
@@ -311,6 +466,7 @@ class XSSPGCLI:
         print(f"Target      : {self.target}")
         print(f"Page path   : {page_path}")
         print(f"Input       : {input_selector}")
+        print(f"Submit Selector : {submit_selector or 'Not configured'}")
 
         if parts.query:
             print("[+] Query string detected and preserved.")
@@ -318,24 +474,31 @@ class XSSPGCLI:
         if parts.fragment:
             print("[+] Browser fragment detected and preserved.")
 
-        print("-" * 55)
-
 
     def assessment_menu(self):
         """Allow the user to select an assessment scope."""
-
-        information = get_generator_information()
 
         while True:
             print("\n" + "=" * 55)
             print("SELECT XSS-PG CATEGORY & RUN ASSESSMENT".center(55))
             print("=" * 55)
 
-            print("[1] Variant Assessment (Assess one selected XSS variant)")
-            print("[2] Category Assessment (Assess all variants in one selected category)")
-            print("[3] Full Assessment (Assess all variants across all 9 categories)")
+            print("[1] Variant Assessment")
+            print("    - Select one XSS category.")
+            print("    - Select one educational technique variant.")
+            print("    - Run an assessment using the selected method.")
+            print("    - View the result for the selected variant.")
+            print("\n[2] Category Assessment")
+            print("    - Select one XSS category.")
+            print("    - Assess all available variants in that category.")
+            print("    - Apply the selected assessment method to each variant.")
+            print("    - View the assessment results.")
+            print("\n[3] Full Assessment")
+            print("    - Assess all available variants across all 9 categories.")
+            print("    - Apply the selected assessment method to each variant.")
+            print("    - Review the results from the full assessment.")
             print("\n[B] Back to Main Menu")
-            print("-" * 55)
+            print("=" * 55)
 
             choice = input(
                 "\nSelect an option: "
@@ -347,15 +510,26 @@ class XSSPGCLI:
                 if result == "main_menu":
                     return
 
+                elif result == "previous_menu":
+                    continue
+
             elif choice == "2":
                 result = self.browse_assessment_categories("category")
 
                 if result == "main_menu":
                     return
 
+                elif result == "previous_menu":
+                    continue
+
             elif choice == "3":
-                self.run_full_assessment()
-                return
+                result = self.run_full_assessment()
+
+                if result == "main_menu":
+                    return
+
+                elif result == "previous_menu":
+                    continue
 
             elif choice == "b":
                 return
@@ -425,7 +599,7 @@ class XSSPGCLI:
             if assessment_type == "category":
                 print(f"[A] Assess All {len(variants)} Variants")
 
-            print("[B] Back to Select XSS-PG Category & Run Assessment")
+            print("[B] Back to Previous Menu")
             print("-" * 55)
 
             print("\nUse LEFT / RIGHT arrow keys to browse categories.")
@@ -507,38 +681,47 @@ class XSSPGCLI:
 
             # Run category assessment
             elif choice == "a" and assessment_type == "category":
-                self.run_category_assessment(
+                result = self.run_category_assessment(
                     category_id,
                     category_name,
                     variants,
                 )
 
-                return "main_menu"
+                if result == "previous_menu":
+                    return "previous_menu"
+
+                if result == "main_menu":
+                    return "main_menu"
+
+                return
 
             # Select individual variant
             elif choice.isdigit():
                 variant_index = int(choice) - 1
 
-                if 0 <= variant_index < len(variants):
+                if not 0 <= variant_index < len(variants):
+                    print("\n[!] Invalid variant number.")
+                    continue
+
+                if assessment_type == "single":
                     selected_variant = variants[variant_index]
 
-                    if assessment_type == "single":
-                        result = self.run_assessment(
-                            category_id,
-                            selected_variant,
-                        )
+                    result = self.run_assessment(
+                        category_id,
+                        selected_variant,
+                    )
 
-                        if result == "main_menu":
-                            return "main_menu"
+                    if result == "previous_menu":
+                        return "previous_menu"
 
-                    else:
-                        print(
-                            "\n[!] Individual variant selection "
-                            "is only available in Variant Assessment."
-                        )
+                    if result == "main_menu":
+                        return "main_menu"
 
                 else:
-                    print("\n[!] Invalid variant number.")
+                    print(
+                        "\n[!] Individual variant selection "
+                        "is only available in Variant Assessment."
+                    )
 
             else:
                 print("\n[!] Invalid selection.")
@@ -569,9 +752,6 @@ class XSSPGCLI:
                 f"{variant.get('name')}"
             )
 
-        print("\nAssessment Method:")
-        print("Safe Marker Observation")
-
         confirmation = input(
             "\nAssess all variants in this category? (yes/no): "
         ).strip().lower()
@@ -580,7 +760,7 @@ class XSSPGCLI:
             print("[!] Category assessment cancelled.")
             return
 
-        self.run_multiple_assessments(
+        return self.run_multiple_assessments(
             variants,
             category_id=category_id,
         )
@@ -597,6 +777,8 @@ class XSSPGCLI:
         print("\n" + "=" * 55)
         print("FULL ASSESSMENT".center(55))
         print("=" * 55)
+
+        total_variants = 0
 
         for category in categories:
             category_id = category.get("category_id")
@@ -623,13 +805,12 @@ class XSSPGCLI:
         print(f"Total Variants   : {total_variants}")
         print("\n--------------------------------------------------")
 
-        print("\nAssessment Method:")
-        print("Safe Marker Observation")
-
         print("\nSecurity Notice:")
         print("- Only approved harmless markers will be used.")
-        print("- No executable JavaScript will be submitted.")
-        print("- No JavaScript will be executed.")
+        print("- Only procedures approved for the selected method are used.")
+        print("- Controlled PoCs may execute a browser alert.")
+        print("- No external data exfiltration is performed.")
+        print("- Results apply only to the tested input and context.")
         print("- Results do not automatically confirm XSS.")
 
         confirmation = input(
@@ -651,7 +832,7 @@ class XSSPGCLI:
                     (category_id, variant)
                 )
 
-        self.run_multiple_assessments(
+        return self.run_multiple_assessments(
             all_test_cases,
             full_assessment=True,
         )
@@ -663,10 +844,10 @@ class XSSPGCLI:
         category_id=None,
         full_assessment=False,
     ):
-        """Run multiple variants through one manager call."""
+        """Prepare and run selected educational variants."""
 
         print("\n" + "=" * 55)
-        print("AUTOMATED XSS ASSESSMENT".center(55))
+        print("XSS ASSESSMENT DETAIL".center(55))
         print("=" * 55)
 
         if not self.target:
@@ -674,10 +855,7 @@ class XSSPGCLI:
             return
 
         if not self.testing_config:
-            print(
-                "[!] Please configure the testing page "
-                "and input first."
-            )
+            print("[!] Please configure the testing page and input first.")
             return
 
         test_cases = []
@@ -686,74 +864,57 @@ class XSSPGCLI:
 
             if full_assessment:
                 current_category_id, metadata = item
+                category_name = next(
+                    (
+                        category.get("category_name")
+                        or category.get("category")
+                        for category in get_categories()
+                        if category.get("category_id") == current_category_id
+                    ),
+                    current_category_id,
+                )
             else:
                 current_category_id = category_id
                 metadata = item
 
-            variant_id = metadata.get("variant_id")
-            variant_name = metadata.get(
-                "name",
-                "Unknown Variant",
+                category_name = current_category_id
+
+            assessment_case = self.build_assessment_case(
+                current_category_id,
+                category_name,
+                metadata,
             )
-            marker = metadata.get("safe_demo_marker")
 
-            if (
-                not isinstance(marker, str)
-                or marker not in ALLOWED_MARKERS
-            ):
-                print(
-                    f"[!] Skipping {variant_id}: "
-                    "marker is missing or not approved."
-                )
-                continue
-
-            test_cases.append({
-                "name": (
-                    f"[{current_category_id}]"
-                    f"[{variant_id}] {variant_name}"
-                ),
-                "value": marker,
-            })
+            if assessment_case is not None:
+                test_cases.append(assessment_case)
 
         if not test_cases:
-            print("[!] No valid assessment test cases found.")
+            print("[!] No valid assessment cases found.")
             return
 
         print("\nAssessment Summary:")
         print(f"Target          : {self.target}")
+        print(f"Testing Page    : {self.testing_config['page_path']}")
+        print(f"Input Selector  : {self.testing_config['input_selector']}")
         print(
-            f"Testing Page    : "
-            f"{self.testing_config['page_path']}"
+            f"Submit Selector : "
+            f"{self.testing_config.get('submit_selector') or 'Not configured'}"
         )
-        print(
-            f"Input Selector  : "
-            f"{self.testing_config['input_selector']}"
-        )
-        print(f"Total Test Cases: {len(test_cases)}")
+        print(f"Selected Variants: {len(test_cases)}")
 
         print("\nAssessment Safety Notice:")
         print("- Only authorised localhost targets are supported.")
-        print("- Only approved harmless text markers are used.")
-        print("- No executable JavaScript is submitted or executed.")
-        print("- Reflection alone does not confirm XSS.")
-
-        confirmation = input(
-            "\nDo you have permission to assess this target? (yes/no): "
-        ).strip().lower()
-
-        if confirmation != "yes":
-            print("[!] Assessment cancelled.")
-            return
+        print("- Assessment method will be selected before testing.")
+        print("- Each method uses its own approved assessment procedure.")
+        print("- Results distinguish reflection from JavaScript execution.")
 
         run_confirmation = input(
-            f"Run all {len(test_cases)} assessment cases? (yes/no): "
+            f"\nContinue with these {len(test_cases)} variants? (yes/no): "
         ).strip().lower()
 
         if run_confirmation != "yes":
             print("[!] Assessment cancelled.")
             return
-
-        manager = None
 
         try:
             print("\n[+] Preparing assessment session...")
@@ -762,44 +923,45 @@ class XSSPGCLI:
                 target=self.target,
                 test_cases=test_cases,
                 testing_config=self.testing_config,
+                security_settings=(
+                    self.target_profile.security_settings
+                    if self.target_profile
+                    and self.target_profile.name == "DVWA"
+                    else None
+                ),
             )
 
             configuration_success = manager.configure_assessment()
 
             if not configuration_success:
-                print(
-                    "[!] Assessment configuration was "
-                    "cancelled or failed."
-                )
+                print("[!] Assessment configuration was cancelled or failed.")
                 return
 
             print(
                 f"\n[+] Starting assessment for "
-                f"{len(test_cases)} test cases..."
+                f"{len(test_cases)} selected educational variants..."
             )
 
-            results = manager.run_assessments(test_cases)
+            results = manager.run_assessments()
+
+            if results == "previous_menu":
+                return "previous_menu"
+
+            if results == "main_menu":
+                return "main_menu"
 
             self.results = results or []
-
-            # Display completion summary.
-            print("\n" + "=" * 60)
+            print("\n" + "=" * 55)
             print("             ASSESSMENT COMPLETED")
-            print("=" * 60)
+            print("=" * 55)
 
             print(f"\nTarget               : {self.target}")
-            print(f"Test Cases Submitted : {len(test_cases)}")
+            print(f"Selected Variants    : {len(test_cases)}")
             print(f"Results Returned     : {len(self.results)}")
 
             print("\n[+] Assessment process completed.")
             print("[+] Check the saved assessment logs below.")
 
-            print(
-                "\n[!] These results represent safe marker observations, "
-                "not confirmed XSS vulnerabilities."
-            )
-
-            # Automatically display saved assessment logs
             self.view_results()
 
             input("\nPress Enter to return to Main Menu...")
@@ -836,9 +998,9 @@ class XSSPGCLI:
                         f"{variant.get('name', 'Unknown Variant')}"
                     )
 
-                print("[B] Back to Categories")
-                print("[Q] Back to Assessment Menu")
-                print("--------------------------------------------")
+                print("[B] Back to Previous Menu")
+                print("[Q] Back to Main Menu")
+                print("\n--------------------------------------------")
 
                 choice = input(
                     "\nSelect a variant: "
@@ -937,7 +1099,7 @@ class XSSPGCLI:
             print("=" * 55)
             print("[1] Run Safe Demonstration")
             print("[2] Run Automated Assessment")
-            print("[B] Back to Select Variant")
+            print("[B] Back to Previous Menu")
             print("[Q] Back to Main Menu")
             print("--------------------------------------------")
 
@@ -1067,21 +1229,24 @@ class XSSPGCLI:
 
 
         category_name = metadata.get("category_name", category_id)
-        assessment_method = metadata.get(
-            "assessment_method",
-            "Manual review",
+
+        selected_test_case = self.build_assessment_case(
+            category_id,
+            category_name,
+            metadata,
         )
 
-        print("\n[ VARIANT INFORMATION ]")
-        print("-" * 55)
+        if selected_test_case is None:
+            return
+
+        print("\nVARIANT INFORMATION")
         print(f"{'Category':<19}: {category_id}")
         print(f"{'Variant':<19}: {variant_id}")
         print(f"{'Variant Name':<19}: {variant_name}")
-        print(f"{'Assessment Method':<19}: {assessment_method}")
+        print(f"{'Assessment Method':<19}: Selected in next step")
         print(f"{'Testing Marker':<19}: {marker}")
 
-        print("\n[ TARGET CONFIGURATION ]")
-        print("-" * 55)
+        print("\nTARGET CONFIGURATION")
         print(f"{'Target URL':<19}: {self.target}")
         print(
             f"{'Testing Page':<19}: "
@@ -1091,25 +1256,22 @@ class XSSPGCLI:
             f"{'Input Selector':<19}: "
             f"{self.testing_config['input_selector']}"
         )
+        print(
+            f"{'Submit Selector':<19}: "
+            f"{self.testing_config['submit_selector'] or 'Not configured'}"
+        )
 
-        print("\n[ ASSESSMENT SAFETY ]")
-        print("-" * 55)
+        print("\nASSESSMENT SAFETY")
         print("- Only authorised localhost targets are supported.")
         print("- Only the selected variant will be assessed.")
-        print("- Only approved harmless text markers are used.")
-        print("- Executable JavaScript is not submitted or executed.")
+        print("- Reflection Analysis uses harmless text markers.")
+        print("- Approved PoCs may execute controlled browser alerts.")
+        print("- Manual Context Verification does not interact with the browser.")
+        print("- No external data exfiltration is performed.")
         print("- Reflection alone does not confirm XSS.")
 
-        confirmation = input(
-            "\nDo you have permission to assess this target? (yes/no): "
-        ).strip().lower()
-
-        if confirmation != "yes":
-            print("[!] Assessment cancelled.")
-            return
-
         run_confirmation = input(
-            f"Run assessment for {variant_id} only? (yes/no): "
+            f"\nRun assessment for {variant_id} only? (yes/no): "
         ).strip().lower()
 
         if run_confirmation != "yes":
@@ -1123,6 +1285,12 @@ class XSSPGCLI:
                 target=self.target,
                 test_cases=[selected_test_case],
                 testing_config=self.testing_config,
+                security_settings=(
+                    self.target_profile.security_settings
+                    if self.target_profile
+                    and self.target_profile.name == "DVWA"
+                    else None
+                ),
             )
 
             configuration_success = manager.configure_assessment()
@@ -1139,9 +1307,13 @@ class XSSPGCLI:
                 f"{category_id} / {variant_id}..."
             )
 
-            results = manager.run_assessments(
-                [selected_test_case]
-            )
+            results = manager.run_assessments()
+
+            if results == "previous_menu":
+                return "previous_menu"
+
+            if results == "main_menu":
+                return "main_menu"
 
             self.results = results or []
 
