@@ -1,0 +1,1514 @@
+=================================================================
+XSS-PG SECURITY ASSESSMENT REPORT
+=================================================================
+
+1. ASSESSMENT INFORMATION
+-----------------------------------------------------------------
+Target              : http://127.0.0.1:3000
+Report generated    : 2026-12-07T05:38:57.628074+08:00
+Assessment type     : XSS input observation and reflection analysis
+Assessment scope    : Configured local application
+Testing page        : /
+Input selector      : input[type='text']
+Testing approach    : Harmless marker observation
+Data extraction     : Not performed
+Destructive testing : Not performed
+
+2. OVERALL ASSESSMENT SUMMARY
+-----------------------------------------------------------------
+Total results       : 90
+Completed           : 1
+Failed              : 89
+Cancelled           : 0
+Other statuses      : 0
+
+Results by assessment mode:
+- Input Observation   : 0
+- Reflection Analysis : 90
+- Not recorded        : 0
+
+Results by marker observation:
+- Marker Observed              : 1
+- Marker Not Observed          : 0
+- Inconclusive                 : 44
+- Assessment Not Completed     : 45
+- Not Recorded                 : 0
+
+3. OVERALL RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - Script Element
+  Total records       : 8
+  Completed           : 1
+  Failed              : 7
+  Marker observed     : 1
+  Marker not observed : 0
+  Inconclusive        : 3
+
+CAT-02 - HTML Event Handlers
+  Total records       : 10
+  Completed           : 0
+  Failed              : 10
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-03 - SVG-Based XSS
+  Total records       : 8
+  Completed           : 0
+  Failed              : 8
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-04 - HTML Attribute Context
+  Total records       : 10
+  Completed           : 0
+  Failed              : 10
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-05 - URL-Based XSS
+  Total records       : 10
+  Completed           : 0
+  Failed              : 10
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-06 - JavaScript Context XSS
+  Total records       : 10
+  Completed           : 0
+  Failed              : 10
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-07 - DOM-Based XSS
+  Total records       : 16
+  Completed           : 0
+  Failed              : 16
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 8
+
+CAT-08 - CSS-Based XSS Context
+  Total records       : 8
+  Completed           : 0
+  Failed              : 8
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-09 - HTML Markup and Parsing Context
+  Total records       : 10
+  Completed           : 0
+  Failed              : 10
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+4. LATEST ASSESSMENT SESSION
+-----------------------------------------------------------------
+Session grouping    : Records separated by more than 10 minutes are treated as separate sessions when no matching session ID is available.
+Latest session size : 45
+
+Latest session execution summary:
+Total test cases    : 45
+Completed           : 1
+Failed              : 44
+Cancelled           : 0
+Other statuses      : 0
+
+Latest session observation summary:
+- Marker Observed              : 1
+- Marker Not Observed          : 0
+- Inconclusive                 : 44
+- Assessment Not Completed     : 0
+- Not Recorded                 : 0
+
+Session started     : 2026-12-06T21:36:53.771595+00:00
+Session ended       : 2026-12-06T21:38:46.298568+00:00
+Session ID          : f472295e-351b-46d0-ab99-c5ee73f4f35c
+
+LATEST SESSION RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - Script Element
+  Total records       : 4
+  Completed           : 1
+  Failed              : 3
+  Marker observed     : 1
+  Marker not observed : 0
+  Inconclusive        : 3
+
+CAT-02 - HTML Event Handlers
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-03 - SVG-Based XSS
+  Total records       : 4
+  Completed           : 0
+  Failed              : 4
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-04 - HTML Attribute Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-05 - URL-Based XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-06 - JavaScript Context XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-07 - DOM-Based XSS
+  Total records       : 8
+  Completed           : 0
+  Failed              : 8
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 8
+
+CAT-08 - CSS-Based XSS Context
+  Total records       : 4
+  Completed           : 0
+  Failed              : 4
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-09 - HTML Markup and Parsing Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+LATEST SESSION INDIVIDUAL RESULTS
+-----------------------------------------------------------------
+Total results: 45
+
+Result 1
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T21:36:53.771595+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 2
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:36:56.394822+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 3
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:36:58.829172+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 4
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:01.284048+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 5
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:03.719870+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 6
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:06.123643+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 7
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:08.477451+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 8
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:10.867729+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 9
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:13.184128+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 10
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:15.536965+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 11
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:17.857563+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 12
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:20.263672+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 13
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:22.587504+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 14
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:24.961822+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 15
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:27.290150+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 16
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:29.683012+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 17
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:32.026044+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 18
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:34.377614+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 19
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:36.681382+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 20
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:39.080329+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 21
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:41.386336+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 22
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:43.778097+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 23
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:46.082847+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 24
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:48.380677+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 25
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:50.697546+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 26
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:53.149376+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 27
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:55.506867+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 28
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:37:57.870620+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 29
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:00.314214+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 30
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:02.705344+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 31
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:04.997612+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 32
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:07.331366+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 33
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:09.848269+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 34
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:12.258295+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 35
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:14.755050+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 36
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:17.798126+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 37
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:20.283063+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 38
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:22.899254+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 39
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:25.918437+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 40
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:28.339184+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 41
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:30.686000+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 42
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:39.084025+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 43
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:41.489820+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 44
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:43.887484+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 45
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T21:38:46.298568+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+5. HISTORICAL ASSESSMENT RESULTS
+-----------------------------------------------------------------
+Historical records: 45
+
+PREVIOUS ASSESSMENT ATTEMPTS
+-----------------------------------------------------------------
+Total results: 45
+
+Result 1
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:08.881807+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 2
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:09.371873+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 3
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:09.636971+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 4
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:09.991201+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 5
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.194922+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 6
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.316454+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 7
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.424566+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 8
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.542383+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 9
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.632852+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 10
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.733985+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 11
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.826182+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 12
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:10.958626+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 13
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.018825+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 14
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.095742+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 15
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.185557+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 16
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.251177+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 17
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.365128+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 18
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.465983+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 19
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.608747+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 20
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.714110+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 21
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.815461+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 22
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.900711+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 23
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:11.982233+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 24
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.069506+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 25
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.168867+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 26
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.279809+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 27
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.377629+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 28
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.465986+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 29
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.558625+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 30
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.682741+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 31
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:12.852275+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 32
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.025021+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 33
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.119904+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 34
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.215818+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 35
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.305163+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 36
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.387376+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 37
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.478463+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 38
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.569339+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 39
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.651116+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 40
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.737267+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 41
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.833900+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 42
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:13.967137+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 43
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:14.050746+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 44
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:14.147976+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+Result 45
+----------------------------------------
+Target          : http://127.0.0.1:3000
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T21:27:14.231102+00:00
+Details         : [BROWSER ERROR] RuntimeError: Submit control selector matched 0 elements. It must match exactly one element.
+
+6. SECURITY INTERPRETATION
+-----------------------------------------------------------------
+Input Observation records the placement of a harmless marker in the configured input field without form submission.
+Reflection Analysis records the operator's reported observation of whether the harmless marker appeared in the application.
+
+A completed assessment only means the assessment process completed. It does not mean an XSS vulnerability was found.
+A marker observation is not independent proof of reflection unless the returned application content has been verified.
+Marker reflection alone does not confirm an XSS vulnerability.
+This assessment does not confirm JavaScript execution, exploitability or the effectiveness of browser security controls.
+
+7. LIMITATIONS
+-----------------------------------------------------------------
+- Only the configured local target and input field were assessed.
+- Testing used harmless text markers.
+- No executable JavaScript payloads were submitted.
+- No data extraction or destructive testing was performed.
+- Results depend on the configured test case and selectors.
+- Older records may not contain category or variant metadata.
+- Older records may not contain assessment mode information.
+- Older sessions are grouped using a timestamp-gap heuristic.
+- Marker observation may depend on operator input.
+
+8. RECOMMENDATIONS
+-----------------------------------------------------------------
+- Review how user-controlled input is handled by the application.
+- Apply context-appropriate output encoding.
+- Validate input on the server where appropriate.
+- Store session IDs to improve future session grouping.
+- Record category and variant metadata for every new assessment.
+- Record observation outcomes separately from execution status.
+- Conduct further authorized security testing when required.
+
+=================================================================
+END OF REPORT
+=================================================================

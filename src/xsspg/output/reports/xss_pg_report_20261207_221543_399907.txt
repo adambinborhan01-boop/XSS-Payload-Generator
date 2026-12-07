@@ -1,0 +1,834 @@
+=================================================================
+XSS-PG SECURITY ASSESSMENT REPORT
+=================================================================
+
+1. ASSESSMENT INFORMATION
+-----------------------------------------------------------------
+Target              : http://localhost:3001
+Report generated    : 2026-12-07T22:15:43.380241+08:00
+Assessment type     : XSS input observation and reflection analysis
+Assessment scope    : Configured local application
+Testing page        : /basic/level1/
+Input selector      : input[name='query']
+Testing approach    : Harmless marker observation
+Data extraction     : Not performed
+Destructive testing : Not performed
+
+2. OVERALL ASSESSMENT SUMMARY
+-----------------------------------------------------------------
+Total results       : 46
+Completed           : 0
+Failed              : 46
+Cancelled           : 0
+Other statuses      : 0
+
+Results by assessment mode:
+- Input Observation   : 0
+- Reflection Analysis : 45
+- Not recorded        : 0
+
+Results by marker observation:
+- Marker Observed              : 0
+- Marker Not Observed          : 0
+- Inconclusive                 : 0
+- Assessment Not Completed     : 46
+- Not Recorded                 : 0
+
+3. OVERALL RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - Script Element
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-02 - HTML Event Handlers
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-03 - SVG-Based XSS
+  Total records       : 4
+  Completed           : 0
+  Failed              : 4
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-04 - HTML Attribute Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-05 - URL-Based XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-06 - JavaScript Context XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-07 - DOM-Based XSS
+  Total records       : 8
+  Completed           : 0
+  Failed              : 8
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-08 - CSS-Based XSS Context
+  Total records       : 4
+  Completed           : 0
+  Failed              : 4
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-09 - HTML Markup and Parsing Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+4. LATEST ASSESSMENT SESSION
+-----------------------------------------------------------------
+Session grouping    : Records separated by more than 10 minutes are treated as separate sessions when no matching session ID is available.
+Latest session size : 1
+
+Latest session execution summary:
+Total test cases    : 1
+Completed           : 0
+Failed              : 1
+Cancelled           : 0
+Other statuses      : 0
+
+Latest session observation summary:
+- Marker Observed              : 0
+- Marker Not Observed          : 0
+- Inconclusive                 : 0
+- Assessment Not Completed     : 1
+- Not Recorded                 : 0
+
+Session started     : 2026-12-07T14:08:58.141578+00:00
+Session ended       : 2026-12-07T14:08:58.141578+00:00
+Session ID          : d2a2f986-9e74-462a-9b5f-7391870ad9a2
+
+LATEST SESSION RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - CAT-01
+  Total records       : 1
+  Completed           : 0
+  Failed              : 1
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 0
+
+LATEST SESSION INDIVIDUAL RESULTS
+-----------------------------------------------------------------
+Total results: 1
+
+Result 1
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-01
+Category Name   : CAT-01
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflected XSS Proof-of-Concept
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T14:08:58.141578+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+5. HISTORICAL ASSESSMENT RESULTS
+-----------------------------------------------------------------
+Historical records: 45
+
+PREVIOUS ASSESSMENT ATTEMPTS
+-----------------------------------------------------------------
+Total results: 45
+
+Result 1
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:35:54.537103+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 2
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:36:14.648014+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 3
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:36:34.754237+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 4
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:36:54.818140+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 5
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:37:14.889028+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 6
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:37:34.967396+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 7
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:37:55.048277+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 8
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:38:15.119355+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 9
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:38:35.206490+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 10
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:38:55.292509+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 11
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:39:15.372257+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 12
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:39:35.470760+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 13
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:39:55.561530+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 14
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:40:15.640194+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 15
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:40:35.728555+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 16
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:40:55.803229+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 17
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:41:15.877538+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 18
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:41:35.952952+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 19
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:41:56.035754+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 20
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:42:16.126476+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 21
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:42:36.202984+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 22
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:42:56.273637+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 23
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:43:16.339530+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 24
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:43:36.418115+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 25
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:43:56.503475+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 26
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:44:16.570237+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 27
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:44:36.648738+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 28
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:44:56.723667+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 29
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:45:16.794154+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 30
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:45:36.876987+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 31
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:45:56.953022+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 32
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:46:17.081102+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 33
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:46:37.163480+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 34
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:46:57.236159+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 35
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:47:17.317620+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 36
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:47:37.377306+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 37
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:47:57.450285+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 38
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:48:17.525812+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 39
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:48:37.602436+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 40
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:48:57.676773+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 41
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:49:17.744104+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 42
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:49:37.801096+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 43
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:49:57.865743+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 44
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:50:17.941434+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+Result 45
+----------------------------------------
+Target          : http://localhost:3001
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-07T13:50:38.014002+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='query']. Current page: http://localhost:3001/basic/level1/
+
+6. SECURITY INTERPRETATION
+-----------------------------------------------------------------
+Input Observation records the placement of a harmless marker in the configured input field without form submission.
+Reflection Analysis records the operator's reported observation of whether the harmless marker appeared in the application.
+
+A completed assessment only means the assessment process completed. It does not mean an XSS vulnerability was found.
+A marker observation is not independent proof of reflection unless the returned application content has been verified.
+Marker reflection alone does not confirm an XSS vulnerability.
+This assessment does not confirm JavaScript execution, exploitability or the effectiveness of browser security controls.
+
+7. LIMITATIONS
+-----------------------------------------------------------------
+- Only the configured local target and input field were assessed.
+- Testing used harmless text markers.
+- No executable JavaScript payloads were submitted.
+- No data extraction or destructive testing was performed.
+- Results depend on the configured test case and selectors.
+- Older records may not contain category or variant metadata.
+- Older records may not contain assessment mode information.
+- Older sessions are grouped using a timestamp-gap heuristic.
+- Marker observation may depend on operator input.
+
+8. RECOMMENDATIONS
+-----------------------------------------------------------------
+- Review how user-controlled input is handled by the application.
+- Apply context-appropriate output encoding.
+- Validate input on the server where appropriate.
+- Store session IDs to improve future session grouping.
+- Record category and variant metadata for every new assessment.
+- Record observation outcomes separately from execution status.
+- Conduct further authorized security testing when required.
+
+=================================================================
+END OF REPORT
+=================================================================

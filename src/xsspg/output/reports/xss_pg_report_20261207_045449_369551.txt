@@ -1,0 +1,2889 @@
+=================================================================
+XSS-PG SECURITY ASSESSMENT REPORT
+=================================================================
+
+1. ASSESSMENT INFORMATION
+-----------------------------------------------------------------
+Target              : http://127.0.0.1:8080
+Report generated    : 2026-12-07T04:54:49.238010+08:00
+Assessment type     : XSS input observation and reflection analysis
+Assessment scope    : Configured local application
+Testing page        : /xss_get.php
+Input selector      : input[name='firstname'], input[name='lastname']
+Testing approach    : Harmless marker observation
+Data extraction     : Not performed
+Destructive testing : Not performed
+
+2. OVERALL ASSESSMENT SUMMARY
+-----------------------------------------------------------------
+Total results       : 188
+Completed           : 9
+Failed              : 179
+Cancelled           : 0
+Other statuses      : 0
+
+Results by assessment mode:
+- Input Observation   : 0
+- Reflection Analysis : 187
+- Not recorded        : 0
+
+Results by marker observation:
+- Marker Observed              : 6
+- Marker Not Observed          : 3
+- Inconclusive                 : 35
+- Assessment Not Completed     : 144
+- Not Recorded                 : 0
+
+3. OVERALL RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - Script Element
+  Total records       : 21
+  Completed           : 4
+  Failed              : 17
+  Marker observed     : 1
+  Marker not observed : 3
+  Inconclusive        : 0
+
+CAT-02 - HTML Event Handlers
+  Total records       : 23
+  Completed           : 2
+  Failed              : 21
+  Marker observed     : 2
+  Marker not observed : 0
+  Inconclusive        : 3
+
+CAT-03 - SVG-Based XSS
+  Total records       : 16
+  Completed           : 3
+  Failed              : 13
+  Marker observed     : 3
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-04 - HTML Attribute Context
+  Total records       : 20
+  Completed           : 0
+  Failed              : 20
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-05 - URL-Based XSS
+  Total records       : 20
+  Completed           : 0
+  Failed              : 20
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-06 - JavaScript Context XSS
+  Total records       : 20
+  Completed           : 0
+  Failed              : 20
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-07 - DOM-Based XSS
+  Total records       : 32
+  Completed           : 0
+  Failed              : 32
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 8
+
+CAT-08 - CSS-Based XSS Context
+  Total records       : 16
+  Completed           : 0
+  Failed              : 16
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-09 - HTML Markup and Parsing Context
+  Total records       : 20
+  Completed           : 0
+  Failed              : 20
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+4. LATEST ASSESSMENT SESSION
+-----------------------------------------------------------------
+Session grouping    : Records separated by more than 10 minutes are treated as separate sessions when no matching session ID is available.
+Latest session size : 45
+
+Latest session execution summary:
+Total test cases    : 45
+Completed           : 9
+Failed              : 36
+Cancelled           : 0
+Other statuses      : 0
+
+Latest session observation summary:
+- Marker Observed              : 6
+- Marker Not Observed          : 3
+- Inconclusive                 : 35
+- Assessment Not Completed     : 1
+- Not Recorded                 : 0
+
+Session started     : 2026-12-06T20:45:47.857801+00:00
+Session ended       : 2026-12-06T20:54:27.940376+00:00
+Session ID          : bd2c6a0b-62d8-42e0-ab18-079242165775
+
+LATEST SESSION RESULTS BY CATEGORY
+-----------------------------------------------------------------
+CAT-01 - Script Element
+  Total records       : 4
+  Completed           : 4
+  Failed              : 0
+  Marker observed     : 1
+  Marker not observed : 3
+  Inconclusive        : 0
+
+CAT-02 - HTML Event Handlers
+  Total records       : 5
+  Completed           : 2
+  Failed              : 3
+  Marker observed     : 2
+  Marker not observed : 0
+  Inconclusive        : 3
+
+CAT-03 - SVG-Based XSS
+  Total records       : 4
+  Completed           : 3
+  Failed              : 1
+  Marker observed     : 3
+  Marker not observed : 0
+  Inconclusive        : 0
+
+CAT-04 - HTML Attribute Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-05 - URL-Based XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-06 - JavaScript Context XSS
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+CAT-07 - DOM-Based XSS
+  Total records       : 8
+  Completed           : 0
+  Failed              : 8
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 8
+
+CAT-08 - CSS-Based XSS Context
+  Total records       : 4
+  Completed           : 0
+  Failed              : 4
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 4
+
+CAT-09 - HTML Markup and Parsing Context
+  Total records       : 5
+  Completed           : 0
+  Failed              : 5
+  Marker observed     : 0
+  Marker not observed : 0
+  Inconclusive        : 5
+
+LATEST SESSION INDIVIDUAL RESULTS
+-----------------------------------------------------------------
+Total results: 45
+
+Result 1
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Not Observed
+Timestamp       : 2026-12-06T20:45:47.857801+00:00
+Details         : [MARKER NOT REFLECTED] The operator reported that the harmless marker did not appear in the resulting page content.
+
+Result 2
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Not Observed
+Timestamp       : 2026-12-06T20:45:52.471158+00:00
+Details         : [MARKER NOT REFLECTED] The operator reported that the harmless marker did not appear in the resulting page content.
+
+Result 3
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Not Observed
+Timestamp       : 2026-12-06T20:45:57.048558+00:00
+Details         : [MARKER NOT REFLECTED] The operator reported that the harmless marker did not appear in the resulting page content.
+
+Result 4
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:46:37.154597+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 5
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:46:41.077046+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 6
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:46:48.095964+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 7
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:46:49.659932+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 8
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:46:50.646837+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 9
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:46:53.363688+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 10
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:51:24.426282+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 11
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T20:51:30.055700+00:00
+Details         : [BROWSER ERROR] TimeoutError: Page.goto: Timeout 5000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:8080/xss_get.php", waiting until "domcontentloaded"
+
+
+Result 12
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:53:34.657294+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 13
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Completed
+Observation     : Marker Observed
+Timestamp       : 2026-12-06T20:53:57.888583+00:00
+Details         : [MARKER REFLECTED] The operator reported that the harmless marker appeared in the resulting page content. This does not confirm JavaScript execution or XSS.
+
+Result 14
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:53:58.711289+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 15
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:53:59.830301+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 16
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:00.405035+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 17
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:00.846812+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 18
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:01.671655+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 19
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:02.152970+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 20
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:03.366951+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 21
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:03.843422+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 22
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:04.942326+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 23
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:05.714775+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 24
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:06.368730+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 25
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:07.517621+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 26
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:10.876745+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 27
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:12.067248+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 28
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:13.001417+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 29
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:14.072974+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 30
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:14.697925+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 31
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:15.490817+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 32
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:16.246288+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 33
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:16.647841+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 34
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:17.126003+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 35
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:17.910328+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 36
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:18.585586+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 37
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:19.282640+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 38
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:19.911982+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 39
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:20.384706+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 40
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:20.900260+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 41
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:21.867939+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 42
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:22.378157+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 43
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:22.996038+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 44
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:26.756701+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+Result 45
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Inconclusive
+Timestamp       : 2026-12-06T20:54:27.940376+00:00
+Details         : [INVALID SELECTION] The form was submitted, but no valid reflection observation was recorded.
+
+5. HISTORICAL ASSESSMENT RESULTS
+-----------------------------------------------------------------
+Historical records: 143
+
+PREVIOUS ASSESSMENT ATTEMPTS
+-----------------------------------------------------------------
+Total results: 143
+
+Result 1
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:23.989799+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 2
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:26.392630+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 3
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:27.394321+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 4
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:27.935643+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 5
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:28.476404+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 6
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:29.121960+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 7
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:29.507007+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 8
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:29.787955+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 9
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:30.148557+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 10
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:30.637615+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 11
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:31.022298+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 12
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:31.437572+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 13
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:31.771240+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 14
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:32.194115+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 15
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:33.356753+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 16
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:34.025401+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 17
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:35.307860+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 18
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:35.613150+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 19
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:36.006699+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 20
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:36.386187+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 21
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:37.545070+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 22
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:38.312966+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 23
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:38.641871+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 24
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:39.885868+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 25
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:40.377271+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 26
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:40.828222+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 27
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:41.324033+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 28
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:41.929070+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 29
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:42.395361+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 30
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:42.802829+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 31
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:43.240001+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 32
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:44.279878+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 33
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:44.891632+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 34
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:45.468921+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 35
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:47.463915+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 36
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:48.125075+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 37
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:48.933232+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 38
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:49.474495+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 39
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:51.622148+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 40
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:53.504376+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 41
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:54.309092+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 42
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:54.905780+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 43
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:55.743151+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 44
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:57.072713+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 45
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:29:58.281404+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 46
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:53.030225+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 47
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:55.420434+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 48
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:55.785672+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 49
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:56.159117+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 50
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:56.812386+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 51
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:57.359530+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 52
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:57.930558+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 53
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:58.699195+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 54
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:59.150307+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 55
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:31:59.594881+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 56
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:00.193586+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 57
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:00.512444+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 58
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:00.984253+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 59
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:01.555025+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 60
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:02.001173+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 61
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:03.829602+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 62
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:05.368901+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 63
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:05.757758+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 64
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:06.191607+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 65
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:06.610938+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 66
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:06.994404+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 67
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:08.332082+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 68
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:09.374662+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 69
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:11.399612+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 70
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:12.174826+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 71
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:12.646702+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 72
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:13.176170+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 73
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:13.410739+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 74
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:13.938687+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 75
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:16.323294+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 76
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:16.945585+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 77
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:17.718360+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 78
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:18.557398+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 79
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:21.192777+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 80
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:22.575641+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 81
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:24.451762+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 82
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:24.987831+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 83
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:26.736725+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 84
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:28.451830+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 85
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:28.942872+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 86
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:29.430089+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 87
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:29.936607+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 88
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:30.410697+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 89
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:30.808351+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 90
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:32:31.410584+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: <input type="text" id="firstname" name="firstname">. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 91
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:48.368377+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 92
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:50.447649+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 93
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:51.813453+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 94
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:52.641635+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 95
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:53.177119+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 96
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:53.797226+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 97
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:54.341600+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 98
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-04
+Variant Name    : Button Click Event
+Test case       : [CAT-02][EH-04] Button Click Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:55.139997+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 99
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-05
+Variant Name    : Media Event
+Test case       : [CAT-02][EH-05] Media Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:55.829604+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 100
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-01
+Variant Name    : SVG Load Event
+Test case       : [CAT-03][SVG-01] SVG Load Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:56.361759+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 101
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-02
+Variant Name    : SVG Element Event
+Test case       : [CAT-03][SVG-02] SVG Element Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:57.061150+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 102
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-03
+Variant Name    : SVG Animation Event
+Test case       : [CAT-03][SVG-03] SVG Animation Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:57.565238+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 103
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-03
+Category Name   : SVG-Based XSS
+Variant         : SVG-04
+Variant Name    : SVG Embedded Content
+Test case       : [CAT-03][SVG-04] SVG Embedded Content
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:58.222241+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 104
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-01
+Variant Name    : Double-Quoted Attribute
+Test case       : [CAT-04][AT-01] Double-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:58.756340+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 105
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-02
+Variant Name    : Single-Quoted Attribute
+Test case       : [CAT-04][AT-02] Single-Quoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:40:59.430198+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 106
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-03
+Variant Name    : Unquoted Attribute
+Test case       : [CAT-04][AT-03] Unquoted Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:00.301987+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 107
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-04
+Variant Name    : Attribute Boundary
+Test case       : [CAT-04][AT-04] Attribute Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:00.653427+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 108
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-04
+Category Name   : HTML Attribute Context
+Variant         : AT-05
+Variant Name    : Event Attribute Context
+Test case       : [CAT-04][AT-05] Event Attribute Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:00.927376+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 109
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-01
+Variant Name    : Anchor HREF Context
+Test case       : [CAT-05][URL-01] Anchor HREF Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:01.171200+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 110
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-02
+Variant Name    : Image SRC Context
+Test case       : [CAT-05][URL-02] Image SRC Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:01.497812+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 111
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-03
+Variant Name    : URL Scheme Handling
+Test case       : [CAT-05][URL-03] URL Scheme Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:01.988798+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 112
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-04
+Variant Name    : Encoded URL Input
+Test case       : [CAT-05][URL-04] Encoded URL Input
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:02.488655+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 113
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-05
+Category Name   : URL-Based XSS
+Variant         : URL-05
+Variant Name    : URL Validation
+Test case       : [CAT-05][URL-05] URL Validation
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:02.976300+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 114
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-01
+Variant Name    : Single-Quoted String
+Test case       : [CAT-06][JS-01] Single-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:03.638829+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 115
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-02
+Variant Name    : Double-Quoted String
+Test case       : [CAT-06][JS-02] Double-Quoted String
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:04.182127+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 116
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-03
+Variant Name    : Template Literal
+Test case       : [CAT-06][JS-03] Template Literal
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:04.681728+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 117
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-04
+Variant Name    : JavaScript Data Context
+Test case       : [CAT-06][JS-04] JavaScript Data Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:06.108034+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 118
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-06
+Category Name   : JavaScript Context XSS
+Variant         : JS-05
+Variant Name    : Script Boundary Context
+Test case       : [CAT-06][JS-05] Script Boundary Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:07.057185+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 119
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-01
+Variant Name    : URL Query Source
+Test case       : [CAT-07][DOM-01] URL Query Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:08.680117+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 120
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-02
+Variant Name    : URL Fragment Source
+Test case       : [CAT-07][DOM-02] URL Fragment Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:10.738368+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 121
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-03
+Variant Name    : PostMessage Source
+Test case       : [CAT-07][DOM-03] PostMessage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:11.222779+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 122
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-04
+Variant Name    : Web Storage Source
+Test case       : [CAT-07][DOM-04] Web Storage Source
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:11.896709+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 123
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-05
+Variant Name    : innerHTML Sink
+Test case       : [CAT-07][DOM-05] innerHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:12.863035+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 124
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-06
+Variant Name    : document.write Sink
+Test case       : [CAT-07][DOM-06] document.write Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:13.763590+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 125
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-07
+Variant Name    : insertAdjacentHTML Sink
+Test case       : [CAT-07][DOM-07] insertAdjacentHTML Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:14.453126+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 126
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-07
+Category Name   : DOM-Based XSS
+Variant         : DOM-08
+Variant Name    : Script Evaluation Sink
+Test case       : [CAT-07][DOM-08] Script Evaluation Sink
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:15.714234+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 127
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-01
+Variant Name    : Inline Style Attribute
+Test case       : [CAT-08][CSS-01] Inline Style Attribute
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:16.315925+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 128
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-02
+Variant Name    : Style Element Context
+Test case       : [CAT-08][CSS-02] Style Element Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:16.841589+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 129
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-03
+Variant Name    : CSS URL Handling
+Test case       : [CAT-08][CSS-03] CSS URL Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:17.461105+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 130
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-08
+Category Name   : CSS-Based XSS Context
+Variant         : CSS-04
+Variant Name    : CSS Parsing Context
+Test case       : [CAT-08][CSS-04] CSS Parsing Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:17.818918+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 131
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-01
+Variant Name    : HTML Body Context
+Test case       : [CAT-09][HTML-01] HTML Body Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:18.324787+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 132
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-02
+Variant Name    : HTML Comment Context
+Test case       : [CAT-09][HTML-02] HTML Comment Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:20.457052+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 133
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-03
+Variant Name    : Nested HTML Elements
+Test case       : [CAT-09][HTML-03] Nested HTML Elements
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:21.551723+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 134
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-04
+Variant Name    : Malformed HTML Context
+Test case       : [CAT-09][HTML-04] Malformed HTML Context
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:21.972673+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 135
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-09
+Category Name   : HTML Markup and Parsing Context
+Variant         : HTML-05
+Variant Name    : HTML Entity Handling
+Test case       : [CAT-09][HTML-05] HTML Entity Handling
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:41:22.592145+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname']button[name='form']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 136
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:46:14.562173+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname'] input[name='lastname']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 137
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-02
+Variant Name    : Script Element with Attributes
+Test case       : [CAT-01][ST-02] Script Element with Attributes
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:46:39.511095+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname'] input[name='lastname']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 138
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-03
+Variant Name    : Script Context Boundary
+Test case       : [CAT-01][ST-03] Script Context Boundary
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:47:02.549415+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname'] input[name='lastname']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 139
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : Script Element
+Variant         : ST-04
+Variant Name    : External Script Reference
+Test case       : [CAT-01][ST-04] External Script Reference
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:47:22.970150+00:00
+Details         : [BROWSER ERROR] RuntimeError: The configured input did not become visible. Selector: input[name='firstname'] input[name='lastname']. Current page: http://127.0.0.1:8080/xss_get.php. Check the page, authentication state and selector.
+
+Result 140
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-01
+Variant Name    : Image Event
+Test case       : [CAT-02][EH-01] Image Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:47:24.260118+00:00
+Details         : [BROWSER ERROR] TargetClosedError: Page.goto: Target page, context or browser has been closed
+
+Result 141
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-02
+Variant Name    : Body Event
+Test case       : [CAT-02][EH-02] Body Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:47:25.093031+00:00
+Details         : [BROWSER ERROR] TargetClosedError: Page.goto: Target page, context or browser has been closed
+
+Result 142
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-02
+Category Name   : HTML Event Handlers
+Variant         : EH-03
+Variant Name    : Input Focus Event
+Test case       : [CAT-02][EH-03] Input Focus Event
+Assessment mode : Reflection Analysis
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:47:25.999201+00:00
+Details         : [BROWSER ERROR] TargetClosedError: Page.goto: Target page, context or browser has been closed
+
+Result 143
+----------------------------------------
+Target          : http://127.0.0.1:8080
+Category        : CAT-01
+Category Name   : CAT-01
+Variant         : ST-01
+Variant Name    : Basic Script Element
+Test case       : [CAT-01][ST-01] Basic Script Element
+Assessment mode : Reflected XSS Proof-of-Concept
+Execution status: Failed
+Observation     : Assessment Not Completed
+Timestamp       : 2026-12-06T18:49:05.632139+00:00
+Details         : [BROWSER ERROR] RuntimeError: Input field did not become visible. Selector: input[name='firstname'] input[name='lastname']. Current page: http://127.0.0.1:8080/xss_get.php
+
+6. SECURITY INTERPRETATION
+-----------------------------------------------------------------
+Input Observation records the placement of a harmless marker in the configured input field without form submission.
+Reflection Analysis records the operator's reported observation of whether the harmless marker appeared in the application.
+
+A completed assessment only means the assessment process completed. It does not mean an XSS vulnerability was found.
+A marker observation is not independent proof of reflection unless the returned application content has been verified.
+Marker reflection alone does not confirm an XSS vulnerability.
+This assessment does not confirm JavaScript execution, exploitability or the effectiveness of browser security controls.
+
+7. LIMITATIONS
+-----------------------------------------------------------------
+- Only the configured local target and input field were assessed.
+- Testing used harmless text markers.
+- No executable JavaScript payloads were submitted.
+- No data extraction or destructive testing was performed.
+- Results depend on the configured test case and selectors.
+- Older records may not contain category or variant metadata.
+- Older records may not contain assessment mode information.
+- Older sessions are grouped using a timestamp-gap heuristic.
+- Marker observation may depend on operator input.
+
+8. RECOMMENDATIONS
+-----------------------------------------------------------------
+- Review how user-controlled input is handled by the application.
+- Apply context-appropriate output encoding.
+- Validate input on the server where appropriate.
+- Store session IDs to improve future session grouping.
+- Record category and variant metadata for every new assessment.
+- Record observation outcomes separately from execution status.
+- Conduct further authorized security testing when required.
+
+=================================================================
+END OF REPORT
+=================================================================
