@@ -3,7 +3,7 @@
 ## 📖 Project Overview
 XSS-PG is a curated, safety-first educational tool designed to help security learners understand and verify XSS (Cross-Site Scripting) vulnerabilities in local applications. It automates the submission of harmless markers and controlled Proof-of-Concept (PoC) payloads using Playwright, while strictly enforcing localhost-only boundaries.
 
-## 🎯 Assessment Summary (Latest Update)
+##  Assessment Summary (Latest Update)
 The tool was rigorously tested against multiple vulnerable applications to evaluate its reflection analysis and PoC automation capabilities. A total of **45 payload variants** across 9 categories were tested.
 
 ### Tested Targets & Results
@@ -15,7 +15,7 @@ The tool was rigorously tested against multiple vulnerable applications to evalu
 
 *Note: bWAPP required the specific submit selector `button[name='form']` to avoid matching multiple elements on the page.*
 
-## 🚀 Key Findings & Limitations
+## Key Findings & Limitations
 
 ### 1. Real PoC Automation (The "4 Real Tests")
 While all 45 variants can be tested for reflection, only **4 variants** (ST-01, EH-01, EH-02, SVG-01) have approved, controlled PoCs that trigger an actual browser `alert()`.
@@ -28,7 +28,7 @@ We attempted to test the tool on modern applications, but they were excluded due
 - **Mutillidae II:** Encountered Chromium `net::ERR_FAILED` connection issues and strict dual-input login requirements.
 - **XSSMaze:** Designed for API-driven fuzzing. The `basic` endpoints do not contain traditional HTML `<input>` forms for Playwright to interact with.
 
-## 🛠️ Why PayloadsAllTheThings is Not Fully Integrated (Yet)
+##  Why PayloadsAllTheThings is Not Fully Integrated (Yet)
 As requested by industry feedback, we evaluated integrating the massive [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) library. 
 
 **Current Limitations:**
@@ -40,7 +40,7 @@ To make XSS-PG capable of handling PayloadsAllTheThings, the following features 
 2. **SPA Support:** Enhanced Playwright scripts that wait for JavaScript DOM updates (e.g., `networkidle` or mutation observers) rather than just page navigation.
 3. **DOM XSS Detection:** Hooking into `document.write` or `innerHTML` to detect DOM-based XSS dynamically.
 
-## ⚙️ How to Use the Tool
+## How to Use the Tool
 1. Ensure Docker is running (DVWA on `8081`, bWAPP on `8080`).
 2. Start the tool:
    ```bash
