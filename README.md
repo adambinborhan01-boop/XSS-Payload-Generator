@@ -40,14 +40,47 @@ To make XSS-PG capable of handling PayloadsAllTheThings, the following features 
 2. **SPA Support:** Enhanced Playwright scripts that wait for JavaScript DOM updates (e.g., `networkidle` or mutation observers) rather than just page navigation.
 3. **DOM XSS Detection:** Hooking into `document.write` or `innerHTML` to detect DOM-based XSS dynamically.
 
-## How to Use the Tool
-1. Ensure Docker is running (DVWA on `8081`, bWAPP on `8080`).
-2. Start the tool:
-   ```bash
-   python -m src.xsspg.cli
+## ⚙️ How to Use the Tool (Step-by-Step Setup)
 
-3. Configure Target: Set to http://127.0.0.1:8081 (DVWA).
-4. Configure Page: Path /vulnerabilities/xss_r/, Input input[name='name'], Submit input[type='submit'].
-5. Run Assessment: Choose Full Assessment for 45 payloads, or Variant Assessment to test the 4 specific PoC alerts.
+### 1. Start the Vulnerable Applications (Docker)
+Open a terminal and start both containers:
+
+# Start DVWA on port 8081
+```text
+docker run -d -p 127.0.0.1:8081:80 --name dvwa vulnerables/web-dvwa
+```
+
+# Start bWAPP on port 8080
+```text
+docker run -d --name bwapp -p 127.0.0.1:8080:80 raesene/bwapp
+```
+### 2. Launch XSS-PG
+powershell
+```text
+python -m src.xsspg.cli
+```
+
+### 3. Target Configuration: DVWA (Recommended for PoC)
+Target URL: http://127.0.0.1:8081
+
+- Testing Page: /vulnerabilities/xss_r/
+- Input Selector: input[name='name']
+- Submit Selector: input[type='submit']
+- Login: Yes (/login.php | User: admin | Pass: password)
+
+### 3. Target Configuration: bWAPP (For Reflection Analysis)
+Target URL: http://127.0.0.1:8080
+
+- Testing Page: /xss_get.php
+- Input Selector: input[name='firstname']
+- Submit Selector: button[name='form']
+- Login: Yes (/login.php | User: bee | Pass: bug)
+
+(⚠️ CRITICAL: Do NOT use input[type='submit'] for bWAPP. The page has 3 submit buttons, which causes Playwright to fail. You must use button[name='form'] to target the specific "Go" button).
+
+### 4. Run Assessment
+Choose Full Assessment for the 45 payload reflection test.
+Choose Variant Assessment to test the 4 specific PoC alerts.
+Important: When prompted "Does the harmless marker appear in the resulting page content?", you must manually type yes and press Enter.
 
 Disclaimer: This tool is strictly for educational purposes and authorized local testing only. Never use it against external targets without explicit permission.
