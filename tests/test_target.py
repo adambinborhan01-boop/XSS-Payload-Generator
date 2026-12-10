@@ -2,7 +2,7 @@ import unittest
 from urllib.error import URLError
 from unittest.mock import patch
 
-from xsspg.target2 import check_dvwa
+from xsspg.target import check_dvwa
 
 
 class FakeResponse:

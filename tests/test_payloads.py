@@ -1,6 +1,6 @@
 import unittest
 
-from xsspg.payloads2 import REFLECTED_POC, PayloadProfile, generate_payload
+from xsspg.payloads import REFLECTED_POC, PayloadProfile, generate_payload
 
 
 class PayloadGeneratorTests(unittest.TestCase):

@@ -4,13 +4,13 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from xsspg.browser_test2 import (
+from xsspg.browser_test import (
     _is_dvwa_login_page,
     _route_local_websocket,
     _same_origin,
     run_reflected_xss_test,
 )
-from xsspg.payloads2 import REFLECTED_POC
+from xsspg.payloads import REFLECTED_POC
 
 
 class FakePlaywrightTimeout(Exception):

@@ -3,7 +3,7 @@ import io
 import unittest
 from unittest.mock import patch
 
-from xsspg.cli2 import _operator_checkpoint, main
+from xsspg.cli import _operator_checkpoint, main
 
 
 class CliInterruptionTests(unittest.TestCase):

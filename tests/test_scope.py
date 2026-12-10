@@ -1,6 +1,6 @@
 import unittest
 
-from xsspg.security2 import ScopeError, normalize_local_target
+from xsspg.security import ScopeError, normalize_local_target
 
 
 class ScopeValidationTests(unittest.TestCase):

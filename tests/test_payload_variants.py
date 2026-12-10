@@ -3,8 +3,8 @@ import os
 import tempfile
 import unittest
 
-from xsspg.payloads2 import ALLOWED_PAYLOADS, generate_payload, list_variants
-from xsspg.results_log2 import save_result
+from xsspg.payloads import ALLOWED_PAYLOADS, generate_payload, list_variants
+from xsspg.results_log import save_result
 
 
 class PayloadVariantTests(unittest.TestCase):
