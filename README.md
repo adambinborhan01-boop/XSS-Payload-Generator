@@ -1,5 +1,45 @@
 # XSS-PG: XSS Payload Generator & Automated Testing Tool
 
+# XSS Payload Generator & Tester (XSS-PG)
+
+XSS-PG is a curated, safety-first Python CLI tool designed to help security learners understand and verify Cross-Site Scripting (XSS) vulnerabilities in local applications. It automates the submission of harmless markers and controlled Proof-of-Concept (PoC) payloads using Playwright, while strictly enforcing localhost-only boundaries.
+
+## Attack Category
+
+**Web Application Attack — Cross-Site Scripting (XSS)**
+XSS-PG is intentionally limited to local training environments. It is not a general-purpose vulnerability scanner. It tests **45 educational payload variants** across 9 categories (Script Elements, Event Handlers, SVG, HTML Attributes, URLs, JavaScript Contexts, DOM Contexts, CSS Contexts, and HTML Markup).
+
+> **Scope:** Localhost/lab only. The tool does not scan arbitrary sites, crawl applications, steal credentials, access cookies, exfiltrate data, persist, or perform filter-evasion. 
+
+## Key Features & Test Results
+During our latest testing phase, XSS-PG was validated against two major vulnerable applications:
+*   **DVWA (Port 8081):** 45/45 Reflection tests completed successfully. 4/4 PoC alerts detected.
+*   **bWAPP (Port 8080):** 45/45 Reflection tests completed successfully.
+
+*(Note: bWAPP required the specific submit selector `button[name='form']` to prevent Playwright from crashing due to multiple submit buttons).*
+
+## Attack Lifecycle Mapping
+
+The tool demonstrates a constrained portion of the ethical hacking lifecycle:
+
+| Lifecycle stage | XSS-PG activity | Boundary |
+|---|---|---|
+| Reconnaissance / Target Identification | Validates the explicitly authorized loopback target (DVWA/bWAPP). | No internet-wide discovery or host scanning. |
+| Scanning / Input Identification | Opens the configured testing module and locates the input field via CSS selectors. | No crawling or discovery of other application inputs. |
+| Payload Preparation | Generates predefined alert-only payloads based on the 45 variants. | No obfuscation, filter bypass, cookie access or data collection. |
+| Exploitation / Controlled Testing | Playwright automates browser interactions. Tests Reflection Analysis (harmless markers) or Reflected XSS PoC (real `<script>` injection). | One test at a time. Localhost only. |
+| Verification | Confirms if the marker reflects, or if the browser displayed the expected `alert()`. | A reflected string without the matching browser alert is not reported as verified. |
+| Reporting | Generates a local `.txt` security report and `.jsonl` log file. | No target data exfiltration. |
+
+## Screenshots and test evidence
+The repository's `reports/` directory contains terminal and browser evidence from the local lab. 
+
+## Requirements
+
+- Python 3.10 or newer
+- Docker Desktop / Docker Engine with Docker Compose v2
+- Playwright Chromium
+
 ## 📖 Project Overview
 XSS-PG is a curated, safety-first educational tool designed to help security learners understand and verify XSS (Cross-Site Scripting) vulnerabilities in local applications. It automates the submission of harmless markers and controlled Proof-of-Concept (PoC) payloads using Playwright, while strictly enforcing localhost-only boundaries.
 
@@ -83,4 +123,41 @@ Choose Full Assessment for the 45 payload reflection test.
 Choose Variant Assessment to test the 4 specific PoC alerts.
 Important: When prompted "Does the harmless marker appear in the resulting page content?", you must manually type yes and press Enter.
 
-Disclaimer: This tool is strictly for educational purposes and authorized local testing only. Never use it against external targets without explicit permission.
+Ethical Considerations, Safety Controls and Limitations
+- Authorization: Explicit confirmation is required at startup.
+- Safe Defaults & Localhost Scope: The configure_target() function rejects remote hosts and only permits 127.0.0.1 or localhost. This guarantees the tool cannot be accidentally run against an unauthorized target.
+- Browser Egress: Playwright HTTP requests are allowed only to the validated target origin.
+- Data Handling: No target data is collected or exported. All findings are stored locally in src/xsspg/output/xss_pg_results.jsonl.
+- Kill Switch: Select Q or press Ctrl+C to stop; Playwright context/browser cleanup runs even when the test is interrupted.
+- Limitations: XSS-PG is designed for traditional form-based applications. It cannot currently handle Single Page Applications (SPAs) like Juice Shop, nor complex API-driven endpoints like XSSMaze.
+
+Why PayloadsAllTheThings is Not Fully Integrated (Yet)
+As requested by industry feedback, we evaluated integrating the massive PayloadsAllTheThings library.
+XSS-PG is designed as a curated teaching tool, not an automated fuzzer. PayloadsAllTheThings contains thousands of complex bypasses that require a dedicated fuzzing architecture.
+
+Future Enhancements:
+
+- Fuzzing Mode: Add a feature to ingest a .txt file of payloads and automatically iterate through them, logging successful alerts without manual confirmation.
+- SPA & DOM Support: Upgrade the Playwright script to use mutation observers to handle React/Angular applications.
+- Automated DOM XSS Detection: Implement hooks into document.write and innerHTML to catch DOM-based XSS.
+
+Rules of Engagement
+- Authorized scope: Local Docker containers at 127.0.0.1:8080 (bWAPP) and 127.0.0.1:8081 (DVWA) only.
+- Testing window: Run during the group's planned lab or assessment session; stop when the session ends.
+- Permitted technique: One harmless JavaScript alert payload submitted to DVWA Reflected XSS, or Reflection Markers submitted to DVWA/bWAPP.
+- Prohibited actions: Remote targets, other hosts or ports, crawling, bulk scanning, stored payloads, credential attacks, cookie/session access, exfiltration, persistence, denial-of-service, and attempts to bypass protections on real systems.
+- Emergency stop: Select Q, press Ctrl+C, close the browser, and stop the Docker labs.
+- Evidence handling: Retain only screenshots and test output that contain no personal or sensitive information.
+
+Responsible Disclosure
+This project is designed for local training targets. No third-party vulnerability report should be created from tests against DVWA or bWAPP. If a separate, explicitly authorized assessment identifies a real vulnerability, follow the system owner's written reporting process, include reproducible non-destructive evidence, and coordinate remediation before public disclosure.
+
+Legal Notice
+Use only the local lab or systems covered by explicit written authorization. Unauthorized computer access or testing may engage the Malaysian Computer Crimes Act 1997 and other applicable laws. This notice is educational and is not legal advice.
+
+References
+- DVWA official repository: https://github.com/digininja/DVWA
+- bWAPP official repository: https://github.com/raesene/bWAPP
+- PayloadsAllTheThings: https://github.com/swisskyrepo/PayloadsAllTheThings
+- Playwright Python documentation: https://playwright.dev/python/
+- Malaysian Computer Crimes Act 1997: https://lom.agc.gov.my/
